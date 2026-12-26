@@ -14,13 +14,13 @@
 (() => {
   'use strict';
 
-  const NUM_PARAMS   = 100;
+  const NUM_PARAMS   = 125;
   const CURVE_POINTS = 64;
   const TELEM_FLOATS = 280;
 
-  // Exact 100-parameter table matching WdAmpProcessor::createParameterLayout()
+  // Exact 125-parameter (0..124) table matching WdAmpProcessor::createParameterLayout()
   const PARAM_LIST = [
-    /* 0  */ { id: 'loadEnabled',     type: 'toggle', def: false },
+    /* 0  */ { id: 'loadEnabled',     type: 'toggle', def: true },
     /* 1  */ { id: 'guitarVol',       type: 'slider', min: 0.0,    max: 10.0,    step: 0.01,  skew: 1.0,  def: 10.0 },
     /* 2  */ { id: 'guitarTone',      type: 'slider', min: 0.0,    max: 10.0,    step: 0.01,  skew: 1.0,  def: 10.0 },
     /* 3  */ { id: 'cableLenM',       type: 'slider', min: 0.5,    max: 12.0,    step: 0.1,   skew: 1.0,  def: 3.0 },
@@ -28,39 +28,25 @@
     /* 5  */ { id: 'gateEnabled',     type: 'toggle', def: false },
     /* 6  */ { id: 'gateThresh',      type: 'slider', min: -80.0,  max: -18.0,   step: 0.1,   skew: 1.0,  def: -52.0 },
     /* 7  */ { id: 'gateRelease',     type: 'slider', min: 25.0,   max: 350.0,   step: 1.0,   skew: 1.0,  def: 65.0 },
-    /* 8  */ { id: 'boostEnabled',    type: 'toggle', def: false },
-    /* 9  */ { id: 'boostTopo',       type: 'combo',  choices: ['SD-1 Asymmetric', 'TS9 Symmetric'], def: 0 },
-    /* 10 */ { id: 'boostDrive',      type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.25 },
-    /* 11 */ { id: 'boostTone',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
-    /* 12 */ { id: 'boostLevel',      type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.75 },
-    /* 13 */ { id: 'preampEnabled',   type: 'toggle', def: false },
-    /* 14 */ { id: 'channel',         type: 'combo',  choices: ['Fender AB763 Clean', 'Soldano/5150 Lead'], def: 1 },
-    /* 15 */ { id: 'preampGain',      type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
-    /* 16 */ { id: 'bass',            type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
-    /* 17 */ { id: 'mid',             type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
-    /* 18 */ { id: 'treble',          type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
-    /* 19 */ { id: 'preampBias',      type: 'slider', min: -1.5,   max: 1.0,     step: 0.01,  skew: 1.0,  def: 0.0 },
-    /* 20 */ { id: 'preampAge',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.15 },
-    /* 21 */ { id: 'powerAmpEnabled', type: 'toggle', def: false },
-    /* 22 */ { id: 'powerTube',       type: 'combo',  choices: ['6L6GC Push-Pull', 'EL34 Push-Pull'], def: 0 },
-    /* 23 */ { id: 'rectifier',       type: 'combo',  choices: ['Silicon Diode Fast', 'GZ34 Tube Sag', '5U4G Vintage Sag'], def: 0 },
-    /* 24 */ { id: 'masterVol',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
-    /* 25 */ { id: 'presence',        type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
-    /* 26 */ { id: 'depth',           type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
-    /* 27 */ { id: 'nfbAmount',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
-    /* 28 */ { id: 'powerBias',       type: 'slider', min: -56.0,  max: -30.0,   step: 0.1,   skew: 1.0,  def: -43.0 },
-    /* 29 */ { id: 'powerAge',        type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.18 },
-    /* 30 */ { id: 'xfmrDrive',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
-    /* 31 */ { id: 'powerScaleW',     type: 'slider', min: 5.0,    max: 120.0,   step: 0.5,   skew: 1.0,  def: 50.0 },
-    /* 32 */ { id: 'impRatio',        type: 'slider', min: 0.50,   max: 2.00,    step: 0.01,  skew: 1.0,  def: 1.00 },
+    /* 8  */ { id: 'preampGain',      type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
+    /* 9  */ { id: 'bass',            type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
+    /* 10 */ { id: 'mid',             type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
+    /* 11 */ { id: 'treble',          type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
+    /* 12 */ { id: 'powerTube',       type: 'combo',  choices: ['6L6GC Push-Pull', 'EL34 Push-Pull'], def: 0 },
+    /* 13 */ { id: 'masterVol',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
+    /* 14 */ { id: 'presence',        type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
+    /* 15 */ { id: 'depth',           type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
+    /* 16 */ { id: 'nfbAmount',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
+    /* 17 */ { id: 'powerScaleW',     type: 'slider', min: 5.0,    max: 120.0,   step: 0.5,   skew: 1.0,  def: 50.0 },
+    /* 18 */ { id: 'impRatio',        type: 'slider', min: 0.50,   max: 2.00,    step: 0.01,  skew: 1.0,  def: 1.00 },
     /* 33 */ { id: 'cabEnabled',      type: 'toggle', def: true },
     /* 34 */ { id: 'cabModel',        type: 'combo',  choices: ['1x12 Open', 'Vintage 4x12', 'Modern 4x12', 'Oversized Modern 4x12', '2x12 Open', '4x10 Aluminum', '8x10', '1x15', '1x18', '2x12 Alnico', '1x10 Tweed', '1x12 Ported', '4x12 Brit 75'], def: 2 },
     /* 35 */ { id: 'cabBoxScale',     type: 'slider', min: 0.85,   max: 1.15,    step: 0.005, skew: 1.0,  def: 1.00 },
     /* 36 */ { id: 'cabConeDamp',     type: 'slider', min: 0.70,   max: 1.40,    step: 0.005, skew: 1.0,  def: 1.00 },
     /* 37 */ { id: 'cabALoResDb',     type: 'slider', min: -6.0,   max: 6.0,     step: 0.1,   skew: 1.0,  def: 0.0 },
     /* 38 */ { id: 'cabAHiResDb',     type: 'slider', min: -6.0,   max: 6.0,     step: 0.1,   skew: 1.0,  def: 0.0 },
-    /* 39 */ { id: 'cabAHpfHz',       type: 'slider', min: 20.0,   max: 400.0,   step: 1.0,   skew: 0.42, def: 20.0 },
-    /* 40 */ { id: 'cabALpfHz',       type: 'slider', min: 2000.0, max: 20000.0, step: 10.0,  skew: 0.42, def: 20000.0 },
+    /* 39 */ { id: 'cabAHpfHz',       type: 'slider', min: 20.0,   max: 400.0,   step: 1.0,   skew: 0.42, def: 75.0 },
+    /* 40 */ { id: 'cabALpfHz',       type: 'slider', min: 2000.0, max: 20000.0, step: 10.0,  skew: 0.42, def: 14000.0 },
     /* 41 */ { id: 'cabAPan',         type: 'slider', min: -1.0,   max: 1.0,     step: 0.01,  skew: 1.0,  def: -0.25 },
     /* 42 */ { id: 'cabALevelDb',     type: 'slider', min: -24.0,  max: 12.0,    step: 0.1,   skew: 1.0,  def: 0.0 },
     /* 43 */ { id: 'micEnabled',      type: 'toggle', def: true },
@@ -78,8 +64,8 @@
     /* 55 */ { id: 'cabBConeDamp',    type: 'slider', min: 0.70,   max: 1.40,    step: 0.005, skew: 1.0,  def: 1.00 },
     /* 56 */ { id: 'cabBLoResDb',     type: 'slider', min: -6.0,   max: 6.0,     step: 0.1,   skew: 1.0,  def: 0.0 },
     /* 57 */ { id: 'cabBHiResDb',     type: 'slider', min: -6.0,   max: 6.0,     step: 0.1,   skew: 1.0,  def: 0.0 },
-    /* 58 */ { id: 'cabBHpfHz',       type: 'slider', min: 20.0,   max: 400.0,   step: 1.0,   skew: 0.42, def: 20.0 },
-    /* 59 */ { id: 'cabBLpfHz',       type: 'slider', min: 2000.0, max: 20000.0, step: 10.0,  skew: 0.42, def: 20000.0 },
+    /* 58 */ { id: 'cabBHpfHz',       type: 'slider', min: 20.0,   max: 400.0,   step: 1.0,   skew: 0.42, def: 75.0 },
+    /* 59 */ { id: 'cabBLpfHz',       type: 'slider', min: 2000.0, max: 20000.0, step: 10.0,  skew: 0.42, def: 14000.0 },
     /* 60 */ { id: 'cabBPan',         type: 'slider', min: -1.0,   max: 1.0,     step: 0.01,  skew: 1.0,  def: 0.25 },
     /* 61 */ { id: 'cabBLevelDb',     type: 'slider', min: -24.0,  max: 12.0,    step: 0.1,   skew: 1.0,  def: 0.0 },
     /* 62 */ { id: 'micBEnabled',     type: 'toggle', def: true },
@@ -120,6 +106,53 @@
     /* 97 */ { id: 'loadCouplingProfile', type: 'combo',  choices: ['Direct · 1M DI', 'True-Bypass · 1M DI', 'Buffered Chain', 'Direct · Vintage 470k DI', 'Direct · Active 10M DI', 'Absolute (Raw Pickup)'], def: 0 },
     /* 98 */ { id: 'cabACutOrder',        type: 'combo',  choices: ['Pre-Preamp', 'Post-Preamp'], def: 0 },
     /* 99 */ { id: 'cabBCutOrder',        type: 'combo',  choices: ['Pre-Preamp', 'Post-Preamp'], def: 0 },
+    /* 100 */ { id: 'cabASpeaker',        type: 'combo',  choices: [
+      'Stock (Matched)', 'Modern V30', 'Green 25', 'Brit 75', 'Alnico Blue',
+      'Cream 65', 'Heavy 30', 'Alnico Gold', 'Brit Purple', 'Hi-Power 12',
+      'Amer 12', 'Tweed 10', 'Alum 10', 'Bass 10', 'Deep 15', 'Sub 18'
+    ], def: 0 },
+    /* 101 */ { id: 'cabBSpeaker',        type: 'combo',  choices: [
+      'Stock (Matched)', 'Modern V30', 'Green 25', 'Brit 75', 'Alnico Blue',
+      'Cream 65', 'Heavy 30', 'Alnico Gold', 'Brit Purple', 'Hi-Power 12',
+      'Amer 12', 'Tweed 10', 'Alum 10', 'Bass 10', 'Deep 15', 'Sub 18'
+    ], def: 0 },
+    /* 102 */ { id: 'micARear',           type: 'toggle', def: false },
+    /* 103 */ { id: 'micBRear',           type: 'toggle', def: false },
+    /* 104 */ { id: 'cabADelayMs',        type: 'slider', min: 0.0,    max: 10.0,    step: 0.01,  skew: 0.55, def: 0.0 },
+    /* 105 */ { id: 'cabPhaseAlign',      type: 'toggle', def: true },
+    /* 106 */ { id: 'ampEnabled',         type: 'toggle', def: true },
+    /* 107 */ { id: 'ampChassis',         type: 'combo',  choices: ['Blackface', 'British', 'Modern', 'Plexi', 'Citrus', 'Nordic', 'Solid'], def: 1 },
+    /* 108 */ { id: 'ampBright',          type: 'toggle', def: false },
+    /* 109 */ { id: 'preEqEnabled',       type: 'toggle', def: false },
+    /* 110 */ { id: 'preEqHpHz',          type: 'slider', min: 20.0,   max: 400.0,   step: 1.0,   skew: 0.42, def: 20.0 },
+    /* 111 */ { id: 'preEqLowDb',         type: 'slider', min: -12.0,  max: 12.0,    step: 0.1,   skew: 1.0,  def: 0.0 },
+    /* 112 */ { id: 'preEqMidDb',         type: 'slider', min: -12.0,  max: 12.0,    step: 0.1,   skew: 1.0,  def: 0.0 },
+    /* 113 */ { id: 'preEqMidFreqHz',     type: 'slider', min: 250.0,  max: 3500.0,  step: 1.0,   skew: 0.45, def: 800.0 },
+    /* 114 */ { id: 'preEqMidQ',          type: 'slider', min: 0.4,    max: 4.0,     step: 0.05,  skew: 1.0,  def: 1.0 },
+    /* 115 */ { id: 'preEqHighDb',        type: 'slider', min: -12.0,  max: 12.0,    step: 0.1,   skew: 1.0,  def: 0.0 },
+    /* 116 */ { id: 'ampOutImpedance',    type: 'combo',  choices: ['4 Ohm', '8 Ohm', '16 Ohm', 'Auto'], def: 3 },
+    /* 117 */ { id: 'cabAImpedance',      type: 'combo',  choices: ['4 Ohm', '8 Ohm', '16 Ohm'], def: 2 },
+    /* 118 */ { id: 'cabBImpedance',      type: 'combo',  choices: ['4 Ohm', '8 Ohm', '16 Ohm'], def: 2 },
+    /* 119 */ { id: 'cabWiring',          type: 'combo',  choices: ['Parallel', 'Series'], def: 0 },
+    /* 120 */ { id: 'ampGainStages',      type: 'combo',  choices: ['Auto', '2', '3', '4', '5'], def: 0 },
+    /* 121 */ { id: 'ampColdClipper',     type: 'combo',  choices: ['Auto', 'Off', '10k', '39k', 'Hybrid'], def: 0 },
+    /* 122 */ { id: 'ampStageVoicing',    type: 'combo',  choices: ['Normal', 'Tight', 'Fat'], def: 0 },
+    /* 123 */ { id: 'ampToneStackPos',    type: 'combo',  choices: ['Auto', 'Pre-Gain', 'Post-Gain', 'Post-CF'], def: 0 },
+    /* 124 */ { id: 'ampPowerTubes',      type: 'combo',  choices: ['Auto', '6L6GC', 'EL34', 'KT88'], def: 0 },
+    /* 125 */ { id: 'ampNfbMode',         type: 'combo',  choices: ['Auto', 'Standard', 'Low', 'Off'], def: 0 },
+    /* 126 */ { id: 'ampSagAmount',       type: 'slider', min: 0.0,    max: 1.0,     step: 0.01,  skew: 1.0,  def: 0.35 },
+    /* 127 */ { id: 'ampVariacVolts',     type: 'slider', min: 90.0,   max: 125.0,   step: 0.5,   skew: 1.0,  def: 120.0 },
+    /* 128 */ { id: 'gateMode',           type: 'combo',  choices: ['Tight · Chug', 'Natural · Sustain'], def: 0 },
+    /* 129 */ { id: 'odEnabled',          type: 'toggle', def: false },
+    /* 130 */ { id: 'odModel',            type: 'combo',  choices: ['Green OD', 'Horse OD'], def: 0 },
+    /* 131 */ { id: 'odVoicing',          type: 'combo',  choices: ['Classic', 'Hot / Mod'], def: 0 },
+    /* 132 */ { id: 'odDrive',            type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.30 },
+    /* 133 */ { id: 'odTone',             type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
+    /* 134 */ { id: 'odLevel',            type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.60 },
+    /* 121 */ { id: 'ampMasterAutoGain',  type: 'toggle', def: true },
+    /* 122 */ { id: 'ampQuality',         type: 'combo',  choices: ['Standard', 'HQ'], def: 0 },
+    /* 123 */ { id: 'ampGain2',           type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.50 },
+    /* 124 */ { id: 'ampGain3',           type: 'slider', min: 0.0,    max: 1.0,     step: 0.001, skew: 1.0,  def: 0.55 },
   ];
 
   const PARAM_BY_ID = new Map();
@@ -236,9 +269,6 @@
             if (def.idx >= 0) {
               if ((rawParams[def.idx] >= 0.5) === !!v) return;
               rawParams[def.idx] = num;
-              if (def.id === 'powerAmpEnabled' && !v) {
-                preferAmpCab = false;
-              }
               markPresetControlDirty(true);
             }
             fire(id);
@@ -276,9 +306,6 @@
               : -1;
             activePresetIndex = safeIdx;
             presetVisualDirty = false;
-            if (!isPowerAmpOn()) {
-              preferAmpCab = false;
-            }
             if (safeIdx >= 0) {
               clearCabDeltaState();
             }
@@ -291,19 +318,11 @@
           }
         };
       }
-      if (name === 'setRigViewMode') {
-        return async mode => {
-          if (mode !== 'cab' && mode !== 'amp' && mode !== 'ampcab') return false;
-          const next = (mode === 'ampcab') && isPowerAmpOn();
-          if (preferAmpCab !== next) {
-            preferAmpCab = next;
-            syncUiEngineAndEmit();
-          }
-          return true;
-        };
-      }
       if (name === 'setCabDelta') {
         return async (slot, enabled) => setCabDelta(slot, enabled);
+      }
+      if (name === 'setLockHead') {
+        return async locked => setLockHead(locked);
       }
       if (name === 'selectAbSlot') {
         return async slot => selectAbSlot(slot);
@@ -324,11 +343,11 @@
   window.__WD_WEB_HOST__ = host;
 
   const MAX_STATE_BYTES = 1024 * 1024;
-  const POWER_AMP_PARAM_IDX = 21;
-  const isPowerAmpOn = () => rawParams[POWER_AMP_PARAM_IDX] >= 0.5;
+  const WD_AMP_PARAM_IDX = 92;
+  const isWdAmpOn = () => rawParams[WD_AMP_PARAM_IDX] >= 0.5;
   let abSlotActive = 0;
   let activePresetIndex = -1;
-  let preferAmpCab = false;
+  let lockHeadState = false;
   const cabDelta = [false, false];
   let presetPickerActive = false;
   let presetApplyDepth = 0;
@@ -362,6 +381,13 @@
     if (audio && audio.node && audio.node.port) {
       audio.node.port.postMessage({ type: 'setCabDelta', slot, enabled: rawEnabled });
     }
+    syncUiEngineAndEmit();
+    return true;
+  }
+
+  function setLockHead(rawLocked) {
+    if (typeof rawLocked !== 'boolean') return false;
+    lockHeadState = rawLocked;
     syncUiEngineAndEmit();
     return true;
   }
@@ -403,6 +429,10 @@
     makeDefaultUserIrRecord(),
     makeDefaultUserIrRecord(),
   ];
+  // Bumped on every per-slot IR apply/clear sent to the worklet, so a late reply about a
+  // superseded message is ignored.
+  const userIrPostSeq = [0, 0];
+  const userIrRepreparedSeq = [0, 0];
 
   function hasActiveUserIr() {
     return !!(userIrState && ((userIrState[0] && userIrState[0].active) || (userIrState[1] && userIrState[1].active)));
@@ -448,7 +478,6 @@
       params,
       activePresetIndex: -1,
       presetVisualDirty: false,
-      preferAmpCab: false,
       userIrs: [makeDefaultUserIrRecord(), makeDefaultUserIrRecord()],
     };
   }
@@ -466,7 +495,6 @@
     dst.params = new Float64Array(rawParams);
     dst.activePresetIndex = activePresetIndex;
     dst.presetVisualDirty = !!(presetVisualDirty || hasActiveUserIr());
-    dst.preferAmpCab = !!(preferAmpCab && isPowerAmpOn());
     dst.userIrs = [cloneUserIrRecord(userIrState[0]), cloneUserIrRecord(userIrState[1])];
   }
 
@@ -521,7 +549,6 @@
         ? Math.trunc(src.activePresetIndex)
         : -1;
       activePresetIndex = safePresetIdx;
-      preferAmpCab = !!(src.preferAmpCab && isPowerAmpOn());
       clearCabDeltaState();
 
       if (audio.node) {
@@ -577,7 +604,6 @@
       params: new Float64Array(src.params),
       activePresetIndex: src.activePresetIndex,
       presetVisualDirty: !!(src.presetVisualDirty || (src.userIrs && ((src.userIrs[0] && src.userIrs[0].active) || (src.userIrs[1] && src.userIrs[1].active)))),
-      preferAmpCab: !!(src.preferAmpCab && src.params && src.params[POWER_AMP_PARAM_IDX] >= 0.5),
       userIrs: [cloneUserIrRecord(src.userIrs[0]), cloneUserIrRecord(src.userIrs[1])],
     };
     if (dstSlot === abSlotActive) {
@@ -589,9 +615,9 @@
   }
 
   function computeCabIrLenForRate(fs) {
-    if (fs >= 264600) return 16384;
-    if (fs >= 132300) return 8192;
-    if (fs >= 66150) return 4096;
+    if (fs > 192000) return 16384;
+    if (fs > 96000) return 8192;
+    if (fs > 48000) return 4096;
     return 2048;
   }
 
@@ -633,10 +659,12 @@
     const magDb = prepared.magDb ? prepared.magDb.slice() : new Float32Array(64);
     const phaseRad = prepared.phaseRad ? prepared.phaseRad.slice() : new Float32Array(64);
     const wave = prepared.wave ? prepared.wave.slice() : new Float32Array(128);
+    const seq = ++userIrPostSeq[slot];
     node.port.postMessage(
       {
         type: 'applyPreparedUserIr',
         slot,
+        seq,
         irLen: prepared.irLen,
         sampleRate: prepared.sampleRate,
         irRev,
@@ -820,28 +848,75 @@
     return { ok: true, copyLen, prepared, wave };
   }
 
+  // Builds (or rebuilds) the slot's host-rate IR in the main-thread engine. The worklet never
+  // prepares an IR itself: that costs tens of milliseconds on the audio thread.
+  function prepareUserIrOnMainThread(slot) {
+    const st = userIrState[slot];
+    if (!st || !st.active || !uiEngine.wasm) return null;
+    let res = null;
+    if (st.mono && st.mono.length > 0) {
+      res = loadUserIrIntoUiEngine(slot, st.mono, st.sampleRate);
+    } else if (st.ref48k && st.ref48k.length > 0) {
+      res = loadUserIrRef48kIntoUiEngine(slot, st.ref48k, st.refLen || st.ref48k.length, st.name);
+    }
+    if (!res || !res.ok || !res.prepared) return null;
+    st.prepared = res.prepared;
+    st.wave = res.wave;
+    return res.prepared;
+  }
+
   function syncUserIrToWorklet(slot) {
     if (!audio.node || (slot !== 0 && slot !== 1)) return;
     const st = userIrState[slot];
     if (!st || !st.active) return;
-    if (st.prepared) {
-      postPreparedUserIrToWorklet(audio.node, slot, st.prepared);
-    } else if (st.mono) {
-      const samples = st.mono.slice();
-      audio.node.port.postMessage(
-        {
-          type: 'loadUserIr',
-          slot,
-          samples,
-          sampleRate: st.sampleRate,
-        },
-        [samples.buffer]
-      );
+    // With no main-thread engine yet nothing is sent; initUiWasmEngine() prepares and sends
+    // every pending slot once it is up.
+    const prepared = st.prepared || prepareUserIrOnMainThread(slot);
+    if (prepared) {
+      postPreparedUserIrToWorklet(audio.node, slot, prepared);
+    }
+  }
+
+  function failUserIrSlot(slot) {
+    if (slot !== 0 && slot !== 1) return;
+    userIrState[slot] = makeDefaultUserIrRecord();
+    markPresetControlDirty(false);
+    syncClearedUserIrToWorklet(slot);
+    flashUserIrError(slot);
+    syncUiEngineAndEmit();
+  }
+
+  // The worklet refuses a prepared IR built for another sample rate or length instead of
+  // re-preparing it on the audio thread. Rebuild it here for the live rate and resend, once.
+  function handleWorkletUserIrRejected(msg) {
+    const slot = msg ? msg.slot : -1;
+    if ((slot !== 0 && slot !== 1) || msg.seq !== userIrPostSeq[slot]) return;
+    const st = userIrState[slot];
+    if (!st || !st.active) return;
+    if (msg.reason === 'mismatch' && userIrRepreparedSeq[slot] !== msg.seq) {
+      const prepared = prepareUserIrOnMainThread(slot);
+      if (prepared && audio.node) {
+        postPreparedUserIrToWorklet(audio.node, slot, prepared);
+        userIrRepreparedSeq[slot] = userIrPostSeq[slot];
+        syncUiEngineAndEmit();
+        return;
+      }
+    }
+    failUserIrSlot(slot);
+  }
+
+  // Non-fatal worklet handler error: a user-IR apply trapped, so only that slot failed.
+  function handleWorkletUserIrError(msg) {
+    const slot = msg ? msg.slot : -1;
+    if ((slot !== 0 && slot !== 1) || msg.seq !== userIrPostSeq[slot]) return;
+    if (userIrState[slot] && userIrState[slot].active) {
+      failUserIrSlot(slot);
     }
   }
 
   function syncClearedUserIrToWorklet(slot) {
     if (slot !== 0 && slot !== 1) return;
+    userIrPostSeq[slot]++;
     let procIrRev = null;
     let irLen = 0;
     const targetSr = (audio.ctx && Number.isFinite(audio.ctx.sampleRate) && audio.ctx.sampleRate > 0)
@@ -875,6 +950,60 @@
       } else {
         audio.node.port.postMessage({ type: 'clearUserIr', slot });
       }
+    }
+  }
+
+  // Procedural cabinet IRs are synthesized here (UI engine, main thread) so the worklet never
+  // runs IR synthesis in its render callback. The worklet posts 'cabIrRequest' when a cab
+  // recipe changes; only the newest request per slot is kept, and the answer carries the
+  // request's epoch so the worklet can drop it if the recipe has moved on again.
+  const cabIrRequests = [null, null];
+  let cabIrFlushTimer = null;
+
+  function queueCabIrRequest(msg) {
+    const slot = msg ? msg.slot : -1;
+    if ((slot !== 0 && slot !== 1) || !Number.isFinite(msg.epoch)) return;
+    cabIrRequests[slot] = {
+      epoch: msg.epoch, sampleRate: msg.sampleRate,
+      model: msg.model, speaker: msg.speaker,
+      boxScale: msg.boxScale, coneDamp: msg.coneDamp, loResDb: msg.loResDb, hiResDb: msg.hiResDb,
+    };
+    if (cabIrFlushTimer === null) {
+      cabIrFlushTimer = setTimeout(flushCabIrRequests, 0);
+    }
+  }
+
+  function flushCabIrRequests() {
+    cabIrFlushTimer = null;
+    for (let slot = 0; slot < 2; slot++) {
+      const req = cabIrRequests[slot];
+      cabIrRequests[slot] = null;
+      if (!req || !audio.node) continue;
+      const w = uiEngine.wasm;
+      let irRev = null;
+      let irLen = 0;
+      if (w && typeof w.wdcab_synthesize_cab_ir === 'function' && typeof w.wdcab_cab_ir_len === 'function') {
+        const ptr = w.wdcab_synthesize_cab_ir(
+          req.sampleRate, req.model, req.speaker, req.boxScale, req.coneDamp, req.loResDb, req.hiResDb);
+        irLen = w.wdcab_cab_ir_len(req.sampleRate);
+        if (ptr && irLen > 0) {
+          const f32 = new Float32Array(w.memory.buffer);
+          irRev = new Float32Array(f32.subarray(ptr >> 2, (ptr >> 2) + irLen));
+        }
+      }
+      try {
+        if (irRev) {
+          audio.node.port.postMessage({
+            type: 'cabIr', slot, epoch: req.epoch, sampleRate: req.sampleRate,
+            model: req.model, speaker: req.speaker,
+            boxScale: req.boxScale, coneDamp: req.coneDamp, loResDb: req.loResDb, hiResDb: req.hiResDb,
+            irRev, irLen,
+          }, [irRev.buffer]);
+        } else {
+          // No UI engine to synthesize with: let the worklet synthesize on its own again.
+          audio.node.port.postMessage({ type: 'externalCabIr', enabled: false });
+        }
+      } catch (_) {}
     }
   }
 
@@ -1303,12 +1432,9 @@
     const lines = [];
     lines.push('<?xml version="1.0" encoding="UTF-8"?>');
     lines.push('');
-    let rootAttrs = `pluginVersion="6"`;
+    let rootAttrs = `pluginVersion="6" lockHead="${lockHeadState ? 1 : 0}"`;
     if (activePresetIndex >= 0 && activePresetIndex < RIG_PRESETS.length) {
       rootAttrs += ` activePresetIndex="${activePresetIndex}"`;
-    }
-    if (preferAmpCab && isPowerAmpOn()) {
-      rootAttrs += ` preferAmpCab="1"`;
     }
     lines.push(`<WDAMP_STATE ${rootAttrs}>`);
     for (let i = 0; i < NUM_PARAMS; i++) {
@@ -1325,9 +1451,6 @@
     let abAttrs = `active="${activeAb === 0 ? 'A' : 'B'}"`;
     if (inactiveSlot && inactiveSlot.activePresetIndex >= 0 && inactiveSlot.activePresetIndex < RIG_PRESETS.length) {
       abAttrs += ` activePresetIndex="${inactiveSlot.activePresetIndex}"`;
-    }
-    if (inactiveSlot && inactiveSlot.preferAmpCab && inactiveSlot.params && inactiveSlot.params[POWER_AMP_PARAM_IDX] >= 0.5) {
-      abAttrs += ` preferAmpCab="1"`;
     }
     lines.push(`  <AB_COMPARE ${abAttrs}>`);
     for (let i = 0; i < NUM_PARAMS; i++) {
@@ -1683,6 +1806,13 @@
 
     const liveParams = parseParamChildrenFromXmlNode(root);
     const liveIrs = parseUserIrChildrenFromXmlNode(root);
+    let parsedLockHead = false;
+    if (typeof root.attrs.lockHead === 'string') {
+      const lh = tryParseStrictIntJs(root.attrs.lockHead);
+      if (lh !== null) parsedLockHead = (lh !== 0);
+    }
+    lockHeadState = parsedLockHead;
+
     let parsedPresetIdx = -1;
     if (typeof root.attrs.activePresetIndex === 'string') {
       const pIdx = tryParseStrictIntJs(root.attrs.activePresetIndex);
@@ -1698,12 +1828,10 @@
     }
 
     const abEl = root.children.find(c => c && c.tag === 'AB_COMPARE') || null;
-    const rootPrefAttr = typeof root.attrs.preferAmpCab === 'string' ? root.attrs.preferAmpCab.trim().toLowerCase() : '';
     const liveSlot = {
       params: liveParams,
       activePresetIndex: parsedPresetIdx,
       presetVisualDirty: !!(liveIrs[0].active || liveIrs[1].active),
-      preferAmpCab: (rootPrefAttr === '1' || rootPrefAttr === 'true') && (liveParams[POWER_AMP_PARAM_IDX] >= 0.5),
       userIrs: liveIrs,
     };
 
@@ -1713,14 +1841,12 @@
         params: new Float64Array(liveSlot.params),
         activePresetIndex: liveSlot.activePresetIndex,
         presetVisualDirty: liveSlot.presetVisualDirty,
-        preferAmpCab: liveSlot.preferAmpCab,
         userIrs: [cloneUserIrRecord(liveSlot.userIrs[0]), cloneUserIrRecord(liveSlot.userIrs[1])],
       };
       abSlots[1] = {
         params: new Float64Array(liveSlot.params),
         activePresetIndex: liveSlot.activePresetIndex,
         presetVisualDirty: liveSlot.presetVisualDirty,
-        preferAmpCab: liveSlot.preferAmpCab,
         userIrs: [cloneUserIrRecord(liveSlot.userIrs[0]), cloneUserIrRecord(liveSlot.userIrs[1])],
       };
     } else {
@@ -1739,14 +1865,10 @@
           inactivePresetIdx = abP;
         }
       }
-      const abPrefAttr = (abEl.attrs && typeof abEl.attrs.preferAmpCab === 'string')
-        ? abEl.attrs.preferAmpCab.trim().toLowerCase()
-        : '';
       abSlots[inactiveAb] = {
         params: inactiveParams,
         activePresetIndex: inactivePresetIdx,
         presetVisualDirty: !!(inactiveIrs[0].active || inactiveIrs[1].active),
-        preferAmpCab: (abPrefAttr === '1' || abPrefAttr === 'true') && (inactiveParams[POWER_AMP_PARAM_IDX] >= 0.5),
         userIrs: inactiveIrs,
       };
     }
@@ -1901,9 +2023,33 @@
   };
 
   // ==========================================================================
-  // Unpack 276-float Wasm telemetry buffer into the UI's telemetry JSON object
+  // Unpack 280-float Wasm telemetry buffer into the UI's telemetry JSON object
   // ==========================================================================
-  function unpackTelemetry(f32, offset = 0) {
+  let lastWorkletBlockSize = 128;
+
+  function readWasmCString(fnName, fallback) {
+    try {
+      if (!uiEngine || !uiEngine.wasm || typeof uiEngine.wasm[fnName] !== 'function' || !uiEngine.wasm.memory) {
+        return fallback;
+      }
+      const ptr = uiEngine.wasm[fnName]();
+      if (!ptr || ptr <= 0) return fallback;
+      const bytes = new Uint8Array(uiEngine.wasm.memory.buffer);
+      let end = ptr;
+      const limit = Math.min(bytes.length, ptr + 256);
+      while (end < limit && bytes[end] !== 0) end++;
+      if (end <= ptr) return fallback;
+      const decoded = (typeof TextDecoder === 'function')
+        ? new TextDecoder('utf-8').decode(bytes.subarray(ptr, end))
+        : String.fromCharCode(...bytes.subarray(ptr, end));
+      const clean = decoded.replace(/^"+|"+$/g, '').trim();
+      return clean || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function unpackTelemetry(f32, offset = 0, blockSizeOverride = null) {
     const curveDb          = new Array(CURVE_POINTS);
     const curveCabADb      = new Array(CURVE_POINTS);
     const curveCabBDb      = new Array(CURVE_POINTS);
@@ -1914,6 +2060,28 @@
       curveCabBDb[i]      = f32[offset + 148 + i];
       curveImpedanceDb[i] = f32[offset + 212 + i];
     }
+    const rawFs = (f32 && f32.length > offset + 19) ? f32[offset + 19] : 0;
+    const fallbackFs = (typeof audio !== 'undefined' && audio && audio.ctx && Number.isFinite(audio.ctx.sampleRate) && audio.ctx.sampleRate > 0)
+      ? audio.ctx.sampleRate
+      : ((typeof uiEngine !== 'undefined' && uiEngine && Number.isFinite(uiEngine.fs) && uiEngine.fs > 0) ? uiEngine.fs : 48000);
+    const sampleRate = (Number.isFinite(rawFs) && rawFs > 0) ? rawFs : fallbackFs;
+    const blockSize = (typeof blockSizeOverride === 'number' && Number.isFinite(blockSizeOverride) && blockSizeOverride > 0)
+      ? Math.round(blockSizeOverride)
+      : ((typeof lastWorkletBlockSize !== 'undefined' && Number.isFinite(lastWorkletBlockSize) && lastWorkletBlockSize > 0) ? lastWorkletBlockSize : 128);
+    const readWasmMeta = (fnName, fallback) => {
+      return (typeof readWasmCString === 'function') ? readWasmCString(fnName, fallback) : fallback;
+    };
+    const getUserIrTaps = slot => {
+      const st = (typeof userIrState !== 'undefined' && userIrState) ? userIrState[slot] : null;
+      if (!st || !st.active) return 0;
+      if (st.prepared && Number.isFinite(st.prepared.irLen) && st.prepared.irLen > 0) {
+        return Math.round(st.prepared.irLen);
+      }
+      if (typeof uiEngine !== 'undefined' && uiEngine && uiEngine.wasm && typeof uiEngine.wasm.wdcab_get_user_ir_len === 'function') {
+        return uiEngine.wasm.wdcab_get_user_ir_len(slot) || 0;
+      }
+      return 0;
+    };
     return {
       plateBPlusVolts:    f32[offset + 0],
       screenBPlusVolts:   f32[offset + 1],
@@ -1946,7 +2114,7 @@
         ? getDisplayedPresetIndex()
         : (typeof activePresetIndex !== 'undefined' ? activePresetIndex : -1),
       abSlotActive:      typeof abSlotActive !== 'undefined' ? abSlotActive : 0,
-      preferAmpCab:      (typeof preferAmpCab !== 'undefined' && typeof isPowerAmpOn === 'function') ? !!(preferAmpCab && isPowerAmpOn()) : false,
+      lockHead:          typeof lockHeadState !== 'undefined' ? !!lockHeadState : false,
       cabADelta:         typeof cabDelta !== 'undefined' && !!cabDelta[0],
       cabBDelta:         typeof cabDelta !== 'undefined' && !!cabDelta[1],
       cabACustomIr:      typeof userIrState !== 'undefined' && !!(userIrState && userIrState[0].active),
@@ -1955,6 +2123,14 @@
       cabBCustomIr:     typeof userIrState !== 'undefined' && !!(userIrState && userIrState[1].active),
       cabBCustomIrName: typeof userIrState !== 'undefined' && userIrState ? userIrState[1].name : '',
       cabBCustomIrWave: typeof userIrState !== 'undefined' && userIrState ? userIrState[1].wave : [],
+      pluginVersion:    readWasmMeta('wdcab_version_str', '0.5.0'),
+      gitSha:           readWasmMeta('wdcab_git_sha', 'unknown'),
+      buildTimestamp:   readWasmMeta('wdcab_build_timestamp', 'unknown'),
+      wrapperFormat:    'WebAssembly',
+      sampleRate,
+      blockSize,
+      cabAIrTaps:       getUserIrTaps(0),
+      cabBIrTaps:       getUserIrTaps(1),
     };
   }
 
@@ -2040,6 +2216,10 @@
       uiEngineInitPromise = getWasmModule()
         .then(m => WebAssembly.instantiate(m, stubImports(m)))
         .then(instance => {
+          // STANDALONE_WASM reactor entry point: runs static constructors.
+          if (typeof instance.exports._initialize === 'function') {
+            instance.exports._initialize();
+          }
           uiEngine.wasm = instance.exports;
           clearTransportError('wasm');
           const targetSr = (audio.ctx && Number.isFinite(audio.ctx.sampleRate) && audio.ctx.sampleRate > 0)
@@ -2110,6 +2290,45 @@
   }
   initUiWasmEngine();
 
+  const cachedLiveCurves = new Float32Array(4 * CURVE_POINTS);
+  let liveCurveValid       = false;
+  let liveCurveParamsDirty = true;
+  let liveCurveExcurMm     = -1.0;
+  let liveCurveVcTempC     = -1.0;
+  let liveCurveLeRatio     = -1.0;
+
+  function synthesizeLiveCurvesInto(telemArr) {
+    if (!uiEngine.wasm || !telemArr || telemArr.length < 280) return;
+    const excurMm = Number.isFinite(telemArr[7]) ? telemArr[7] : 0.0;
+    const vcTempC = Number.isFinite(telemArr[6]) ? telemArr[6] : 25.0;
+    const leRatio = Number.isFinite(telemArr[276]) ? telemArr[276] : 1.0;
+    const needsEval = !liveCurveValid || liveCurveParamsDirty ||
+      Math.abs(excurMm - liveCurveExcurMm) > 0.002 ||
+      Math.abs(vcTempC - liveCurveVcTempC) > 0.02 ||
+      Math.abs(leRatio - liveCurveLeRatio) > 0.002;
+    if (needsEval) {
+      if (liveCurveParamsDirty) {
+        for (let i = 0; i < NUM_PARAMS; i++) {
+          uiEngine.wasm.wdcab_set_param(i, rawParams[i]);
+        }
+        uiEngine.wasm.wdcab_apply();
+        liveCurveParamsDirty = false;
+      }
+      if (typeof uiEngine.wasm.wdcab_eval_preview_curves === 'function') {
+        uiEngine.wasm.wdcab_eval_preview_curves(excurMm, vcTempC);
+      } else {
+        uiEngine.wasm.wdcab_update_telemetry();
+      }
+      const f32 = new Float32Array(uiEngine.wasm.memory.buffer);
+      cachedLiveCurves.set(f32.subarray(uiEngine.telemPtr + 20, uiEngine.telemPtr + 20 + 4 * CURVE_POINTS));
+      liveCurveValid   = true;
+      liveCurveExcurMm = excurMm;
+      liveCurveVcTempC = vcTempC;
+      liveCurveLeRatio = leRatio;
+    }
+    telemArr.set(cachedLiveCurves, 20);
+  }
+
   function syncUiEngineAndEmit() {
     if (!uiEngine.wasm) return;
     for (let i = 0; i < NUM_PARAMS; i++) {
@@ -2118,11 +2337,18 @@
     uiEngine.wasm.wdcab_apply();
     uiEngine.wasm.wdcab_update_telemetry();
     const f32 = new Float32Array(uiEngine.wasm.memory.buffer);
-    emitBackend('telemetry', unpackTelemetry(f32, uiEngine.telemPtr));
+    cachedLiveCurves.set(f32.subarray(uiEngine.telemPtr + 20, uiEngine.telemPtr + 20 + 4 * CURVE_POINTS));
+    liveCurveValid       = true;
+    liveCurveParamsDirty = false;
+    liveCurveExcurMm     = f32[uiEngine.telemPtr + 7];
+    liveCurveVcTempC     = f32[uiEngine.telemPtr + 6];
+    liveCurveLeRatio     = f32[uiEngine.telemPtr + 276];
+    emitBackend('telemetry', unpackTelemetry(f32, uiEngine.telemPtr, lastWorkletBlockSize));
   }
 
   let syncPending = false;
   function scheduleSync() {
+    liveCurveParamsDirty = true;
     if (syncPending) return;
     syncPending = true;
     queueMicrotask(() => {
@@ -2267,6 +2493,73 @@
     return trimmed.startsWith('Audio error:') ? trimmed : `Audio error: ${trimmed}`;
   }
 
+  const MIN_ENGINE_FS = 44100;
+  const MAX_ENGINE_FS = 384000;
+  const RESUME_TIMEOUT_MS = 1500;
+  const RESUME_HINT = 'Audio is paused by the browser. Click or press a key to start it.';
+  let gestureResumeArmed = false;
+
+  // Without a user activation resume() never settles, so the next real gesture retries it.
+  function armGestureResume() {
+    if (gestureResumeArmed || typeof window === 'undefined' ||
+        typeof window.addEventListener !== 'function' || typeof window.removeEventListener !== 'function')
+    {
+      return;
+    }
+    gestureResumeArmed = true;
+    const onGesture = () => {
+      gestureResumeArmed = false;
+      window.removeEventListener('pointerdown', onGesture, true);
+      window.removeEventListener('keydown', onGesture, true);
+      resumeAudioContext(audio.ctx).catch(() => {});
+    };
+    window.addEventListener('pointerdown', onGesture, true);
+    window.addEventListener('keydown', onGesture, true);
+  }
+
+  // Resolves true once the context runs, false when resume() is still pending after
+  // RESUME_TIMEOUT_MS (e.g. a file drop as the first interaction is not a user activation).
+  // The context then stays initialized but suspended instead of blocking every caller.
+  function isContextSuspended(ctx) {
+    return !!ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted');
+  }
+
+  function resumeAudioContext(ctx) {
+    if (!isContextSuspended(ctx)) {
+      return Promise.resolve(true);
+    }
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        if (audio.ctx === ctx) {
+          setTransportError(RESUME_HINT, 'resume');
+          armGestureResume();
+        }
+        resolve(false);
+      }, RESUME_TIMEOUT_MS);
+      let resumed;
+      try {
+        resumed = Promise.resolve(ctx.resume());
+      } catch (err) {
+        resumed = Promise.reject(err);
+      }
+      resumed.then(() => {
+        clearTransportError('resume');
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(true);
+      }, err => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
   function handleWorkletRuntimeError(errText, targetCtx, targetNode, targetMaster) {
     if (audio.node && targetNode && audio.node !== targetNode) return;
     if (targetNode && targetNode.port) {
@@ -2298,6 +2591,7 @@
   }
 
   async function ensureAudio() {
+    let resumeAttempted = false;
     if (!audio.node || !audio.ready) {
       if (!audio.initPromise) {
         audio.initPromise = (async () => {
@@ -2305,6 +2599,8 @@
           let ctx = null;
           let node = null;
           let master = null;
+          let readySettled = false;
+          let readyTimer = null;
           try {
             try {
               ctx = new AudioCtx({ sampleRate: 48000, latencyHint: 'interactive' });
@@ -2314,6 +2610,15 @@
               } catch (_2) {
                 ctx = new AudioCtx();
               }
+            }
+            // The engine clamps to 44.1..384 kHz, so any other device rate would run mistuned.
+            if (Number.isFinite(ctx.sampleRate) &&
+                (ctx.sampleRate < MIN_ENGINE_FS - 0.5 || ctx.sampleRate > MAX_ENGINE_FS + 0.5))
+            {
+              throw new Error(
+                `Unsupported audio sample rate ${Math.round(ctx.sampleRate)} Hz ` +
+                '(supported: 44.1 kHz to 384 kHz). Select a different output device or sample rate.'
+              );
             }
             audio.ctx = ctx;
             audio.ready = false;
@@ -2341,11 +2646,11 @@
             node.connect(master);
             master.connect(ctx.destination);
 
-            let readySettled = false;
             const readyPromise = new Promise((resolveReady, rejectReady) => {
-              const readyTimer = setTimeout(() => {
+              readyTimer = setTimeout(() => {
                 if (readySettled) return;
                 readySettled = true;
+                readyTimer = null;
                 rejectReady(new Error('AudioWorklet initialization timed out'));
               }, 5000);
 
@@ -2374,6 +2679,18 @@
                     clearTimeout(readyTimer);
                     resolveReady();
                   }
+                } else if (msg.type === 'error' && msg.fatal === false) {
+                  if (audio.node === node) {
+                    handleWorkletUserIrError(msg);
+                  }
+                } else if (msg.type === 'userIrRejected') {
+                  if (audio.node === node) {
+                    handleWorkletUserIrRejected(msg);
+                  }
+                } else if (msg.type === 'cabIrRequest') {
+                  if (audio.node === node) {
+                    queueCabIrRequest(msg);
+                  }
                 } else if (msg.type === 'error') {
                   const errText = (msg.error && String(msg.error).trim())
                     ? String(msg.error).trim()
@@ -2389,15 +2706,22 @@
                   if (typeof msg.resetSeq === 'number' && msg.resetSeq < audio.resetSeq) {
                     return;
                   }
+                  if (typeof msg.blockSize === 'number' && Number.isFinite(msg.blockSize) && msg.blockSize > 0) {
+                    lastWorkletBlockSize = Math.round(msg.blockSize);
+                  }
                   if (audio.playing) {
-                    emitBackend('telemetry', unpackTelemetry(msg.data, 0));
+                    if (msg.metersOnly) {
+                      synthesizeLiveCurvesInto(msg.data);
+                    }
+                    emitBackend('telemetry', unpackTelemetry(msg.data, 0, lastWorkletBlockSize));
                   }
                 }
               };
             });
 
-            if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-              await ctx.resume();
+            readyPromise.catch(() => {});
+            if (isContextSuspended(ctx)) {
+              await resumeAudioContext(ctx);
             }
             await readyPromise;
 
@@ -2411,28 +2735,29 @@
             }
             for (let slot = 0; slot < 2; slot++) {
               if (userIrState[slot] && userIrState[slot].active) {
-                const prepared = extractPreparedUserIrFromUiEngine(slot) || userIrState[slot].prepared;
+                const prepared = extractPreparedUserIrFromUiEngine(slot) ||
+                  prepareUserIrOnMainThread(slot) ||
+                  userIrState[slot].prepared;
                 if (prepared) {
                   userIrState[slot].prepared = prepared;
                   postPreparedUserIrToWorklet(node, slot, prepared);
-                } else if (userIrState[slot].mono) {
-                  const samples = userIrState[slot].mono.slice();
-                  node.port.postMessage(
-                    {
-                      type: 'loadUserIr',
-                      slot,
-                      samples,
-                      sampleRate: userIrState[slot].sampleRate,
-                    },
-                    [samples.buffer]
-                  );
                 }
               }
             }
             if ((audio.resetSeq || 0) !== initResetSeq) {
               node.port.postMessage({ type: 'reset', resetSeq: audio.resetSeq });
             }
+            // Sent last: the worklet applies the controls above with its own synthesis, then
+            // hands every later cabinet-recipe change to queueCabIrRequest().
+            if (uiEngine.wasm && typeof uiEngine.wasm.wdcab_synthesize_cab_ir === 'function') {
+              node.port.postMessage({ type: 'externalCabIr', enabled: true });
+            }
           } catch (err) {
+            readySettled = true;
+            if (readyTimer) {
+              clearTimeout(readyTimer);
+              readyTimer = null;
+            }
             if (node && node.port) {
               try { node.port.onmessage = null; } catch (_) {}
             }
@@ -2456,13 +2781,14 @@
         })();
       }
       await audio.initPromise;
+      resumeAttempted = true;
     }
     if (!uiEngine.wasm) {
       await initUiWasmEngine();
     }
     clearTransportError('wasm');
-    if (audio.ctx && (audio.ctx.state === 'suspended' || audio.ctx.state === 'interrupted')) {
-      await audio.ctx.resume();
+    if (!resumeAttempted && isContextSuspended(audio.ctx)) {
+      await resumeAudioContext(audio.ctx);
     }
   }
 
@@ -2550,6 +2876,7 @@
     }
     resetMeterUI();
     updateTransportUI();
+    updateScrubUI();
     syncUiEngineAndEmit();
   }
 
@@ -2653,6 +2980,8 @@
       clearTransportError('wasm');
       clearTransportError('play');
       updateTransportUI(!!pendingStatusError);
+      updateScrubUI();
+      ensureTickLoop();
     } catch (err) {
       if (reqId === audio.playRequestId) {
         stopActiveSource();
@@ -2699,6 +3028,7 @@
         const dur = (buf && Number.isFinite(buf.duration) && buf.duration > 0) ? buf.duration : 11.3;
         audio.playStartOffset = Math.min(curPos, dur);
         updateTransportUI(!!pendingStatusError);
+        updateScrubUI();
       } catch (err) {
         if (reqId === audio.playRequestId) {
           stopActiveSource();
@@ -2744,6 +3074,7 @@
         await startPlayback(targetSec, 12);
       } else {
         updateTransportUI(!!pendingStatusError);
+        updateScrubUI();
       }
     } catch (err) {
       if (reqId === audio.playRequestId) {
@@ -2762,142 +3093,168 @@
   const RIG_PRESETS = [
     {
       name: '1. Studio Blend · 4x12 Pair',
-      desc: 'Studio Blend · Modern 4x12 (57/73) + Vintage 4x12 (121/12)',
+      desc: 'Studio Blend · British Crunch + Modern 4x12 (57/73) & Vintage 4x12 (121/12)',
       vals: {
         powerTube: 0, power: true,
-        cabEnabled: true, cabModel: 2, cabBoxScale: 1.0, cabConeDamp: 1.0, cabALoResDb: 0.0, cabAHiResDb: 0.0, cabAHpfHz: 20, cabALpfHz: 20000, cabAPan: -0.25, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 1, ampBright: false, ampMasterAutoGain: true,
+        preampGain: 0.55, bass: 0.50, mid: 0.50, treble: 0.55,
+        cabEnabled: true, cabModel: 2, cabBoxScale: 1.0, cabConeDamp: 1.0, cabALoResDb: 0.0, cabAHiResDb: 0.0, cabAHpfHz: 75, cabALpfHz: 14000, cabAPan: -0.25, cabALevelDb: 0.0,
         micEnabled: true, micModel: 0, micDistCm: 2.5, micOffAxis: 12, micConePos: 0.35, micDrive: 0.0, micPreDrive: 0.0, micPhase: false, micPreModel: 1,
-        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.0, cabBHiResDb: 0.0, cabBHpfHz: 20, cabBLpfHz: 20000, cabBPan: 0.25, cabBLevelDb: 0.0,
+        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.0, cabBHiResDb: 0.0, cabBHpfHz: 75, cabBLpfHz: 14000, cabBPan: 0.25, cabBLevelDb: 0.0,
         micBEnabled: true, micBModel: 1, micBDistCm: 2.5, micBOffAxis: 10, micBConePos: 0.40, micBDrive: 0.0, micBPreDrive: 0.0, micBPhase: false, micBPreModel: 2,
         inputCal: 0.0, masterVol: 0.55, impRatio: 1.00, powerScaleW: 50, depth: 0.50, presence: 0.50, nfbAmount: 0.55,
-        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.0, roomDistM: 2.2, roomDamp: 0.45, roomWidth: 0.80, roomLevel: 0.28, outputDb: 0.0
+        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.0, roomDistM: 2.2, roomDamp: 0.45, roomWidth: 0.80, roomLevel: 0.28, roomSmash: 0.0, outputDb: 0.0
       }
     },
     {
       name: '2. Tight Modern Metal',
-      desc: 'Tight Modern Metal · Oversized 4x12 (57/12) + Modern 4x12 (421/73)',
+      desc: 'Tight Modern Metal · Modern High-Gain + Green OD + Oversized & Modern 4x12s',
       vals: {
         powerTube: 0, power: true,
-        cabEnabled: true, cabModel: 3, cabBoxScale: 1.02, cabConeDamp: 1.08, cabALoResDb: 0.8, cabAHiResDb: 0.6, cabAHpfHz: 65, cabALpfHz: 11500, cabAPan: -0.35, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 2, ampBright: false, ampMasterAutoGain: true,
+        gateEnabled: true, gateThresh: -52.0, gateRelease: 55.0,
+        odEnabled: true, odModel: 0, odVoicing: 0, odDrive: 0.15, odTone: 0.62, odLevel: 0.72,
+        preampGain: 0.66, bass: 0.52, mid: 0.46, treble: 0.60,
+        cabEnabled: true, cabModel: 3, cabBoxScale: 1.02, cabConeDamp: 1.08, cabALoResDb: 0.8, cabAHiResDb: 0.6, cabAHpfHz: 80, cabALpfHz: 11500, cabAPan: -0.35, cabALevelDb: 0.0,
         micEnabled: true, micModel: 0, micDistCm: 1.5, micOffAxis: 8, micConePos: 0.30, micDrive: 2.5, micPreDrive: 3.0, micPhase: false, micPreModel: 2,
-        cabBEnabled: true, cabBModel: 2, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 0.5, cabBHiResDb: 0.4, cabBHpfHz: 65, cabBLpfHz: 12000, cabBPan: 0.35, cabBLevelDb: -1.0,
+        cabBEnabled: true, cabBModel: 2, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 0.5, cabBHiResDb: 0.4, cabBHpfHz: 80, cabBLpfHz: 12000, cabBPan: 0.35, cabBLevelDb: -1.0,
         micBEnabled: true, micBModel: 3, micBDistCm: 2.0, micBOffAxis: 14, micBConePos: 0.36, micBDrive: 2.0, micBPreDrive: 2.5, micBPhase: false, micBPreModel: 1,
-        inputCal: 0.0, masterVol: 0.68, impRatio: 1.00, powerScaleW: 100, depth: 0.58, presence: 0.56, nfbAmount: 0.68,
-        roomEnabled: true, roomType: 0, roomPanMode: 0, roomSize: 0.85, roomDistM: 1.4, roomDamp: 0.55, roomWidth: 0.65, roomLevel: 0.14, outputDb: 0.0
+        inputCal: 0.0, masterVol: 0.58, impRatio: 1.00, powerScaleW: 100, depth: 0.58, presence: 0.56, nfbAmount: 0.68,
+        roomEnabled: true, roomType: 0, roomPanMode: 0, roomSize: 0.85, roomDistM: 1.4, roomDamp: 0.55, roomWidth: 0.65, roomLevel: 0.14, roomSmash: 0.0, outputDb: 0.0
       }
     },
     {
-      name: '3. Plexi Greenback Stack',
-      desc: 'Plexi Greenback Stack · Vintage 4x12 (57/REDD + 121/76)',
+      name: '3. Vintage British Stack',
+      desc: 'Vintage British Stack · Plexi EL34 + Vintage 4x12 (57/REDD + 121/76)',
       vals: {
         powerTube: 1, power: true,
-        cabEnabled: true, cabModel: 1, cabBoxScale: 1.0, cabConeDamp: 0.88, cabALoResDb: 0.6, cabAHiResDb: 1.2, cabAHpfHz: 40, cabALpfHz: 14000, cabAPan: -0.20, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 3, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.58, bass: 0.54, mid: 0.68, treble: 0.60, ampSagAmount: 0.48,
+        cabEnabled: true, cabModel: 1, cabBoxScale: 1.0, cabConeDamp: 0.88, cabALoResDb: 0.6, cabAHiResDb: 1.2, cabAHpfHz: 75, cabALpfHz: 13500, cabAPan: -0.20, cabALevelDb: 0.0,
         micEnabled: true, micModel: 0, micDistCm: 2.0, micOffAxis: 15, micConePos: 0.34, micDrive: 4.0, micPreDrive: 5.5, micPhase: false, micPreModel: 4,
-        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 0.90, cabBLoResDb: 1.0, cabBHiResDb: 0.0, cabBHpfHz: 40, cabBLpfHz: 14000, cabBPan: 0.20, cabBLevelDb: -1.5,
+        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 0.90, cabBLoResDb: 1.0, cabBHiResDb: 0.0, cabBHpfHz: 75, cabBLpfHz: 13500, cabBPan: 0.20, cabBLevelDb: -1.5,
         micBEnabled: true, micBModel: 1, micBDistCm: 3.5, micBOffAxis: 6, micBConePos: 0.44, micBDrive: 3.5, micBPreDrive: 4.5, micBPhase: false, micBPreModel: 3,
-        inputCal: 0.0, masterVol: 0.74, impRatio: 1.25, powerScaleW: 25, depth: 0.52, presence: 0.54, nfbAmount: 0.42,
-        roomEnabled: true, roomType: 1, roomPanMode: 1, roomSize: 1.08, roomDistM: 2.6, roomDamp: 0.38, roomWidth: 0.85, roomLevel: 0.32, outputDb: 0.0
+        inputCal: 0.0, masterVol: 0.78, impRatio: 1.25, powerScaleW: 25, depth: 0.52, presence: 0.54, nfbAmount: 0.42,
+        roomEnabled: true, roomType: 1, roomPanMode: 1, roomSize: 1.08, roomDistM: 2.6, roomDamp: 0.38, roomWidth: 0.85, roomLevel: 0.32, roomSmash: 0.0, outputDb: 0.0
       }
     },
     {
       name: '4. Cranked Motor & Cone Cry',
-      desc: 'Cranked Motor & Cone Cry · Loose 16Ω Hi-Z + Undoped Cone',
+      desc: 'Cranked Motor & Cone Cry · Dimed Plexi + Undoped Cone Breakup',
       vals: {
         powerTube: 1, power: true,
-        cabEnabled: true, cabModel: 2, cabBoxScale: 0.98, cabConeDamp: 0.74, cabALoResDb: 1.5, cabAHiResDb: 2.2, cabAHpfHz: 35, cabALpfHz: 16000, cabAPan: -0.25, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 3, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.65, bass: 0.52, mid: 0.70, treble: 0.62, ampSagAmount: 0.55, ampVariacVolts: 112.0,
+        cabEnabled: true, cabModel: 2, cabBoxScale: 0.98, cabConeDamp: 0.74, cabALoResDb: 1.5, cabAHiResDb: 2.2, cabAHpfHz: 70, cabALpfHz: 14500, cabAPan: -0.25, cabALevelDb: 0.0,
         micEnabled: true, micModel: 0, micDistCm: 1.2, micOffAxis: 10, micConePos: 0.32, micDrive: 6.0, micPreDrive: 6.0, micPhase: false, micPreModel: 1,
-        cabBEnabled: true, cabBModel: 4, cabBBoxScale: 1.0, cabBConeDamp: 0.76, cabBLoResDb: 1.2, cabBHiResDb: 1.8, cabBHpfHz: 35, cabBLpfHz: 16000, cabBPan: 0.25, cabBLevelDb: -1.0,
+        cabBEnabled: true, cabBModel: 4, cabBBoxScale: 1.0, cabBConeDamp: 0.76, cabBLoResDb: 1.2, cabBHiResDb: 1.8, cabBHpfHz: 70, cabBLpfHz: 14500, cabBPan: 0.25, cabBLevelDb: -1.0,
         micBEnabled: true, micBModel: 2, micBDistCm: 3.0, micBOffAxis: 12, micBConePos: 0.38, micBDrive: 4.0, micBPreDrive: 5.0, micBPhase: false, micBPreModel: 3,
-        inputCal: 3.0, masterVol: 0.92, impRatio: 1.80, powerScaleW: 15, depth: 0.68, presence: 0.62, nfbAmount: 0.22,
-        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.05, roomDistM: 2.4, roomDamp: 0.40, roomWidth: 0.82, roomLevel: 0.28, outputDb: 0.0
+        inputCal: 0.0, masterVol: 0.94, impRatio: 1.80, powerScaleW: 15, depth: 0.62, presence: 0.62, nfbAmount: 0.22,
+        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.05, roomDistM: 2.4, roomDamp: 0.40, roomWidth: 0.82, roomLevel: 0.28, roomSmash: 0.0, outputDb: 0.0
       }
     },
     {
       name: '5. Live Room + Wall Mic',
-      desc: 'Live Studio Room + Boundary Wall Mic · Ambient Chamber',
+      desc: 'Live Studio Room + Boundary Wall Mic · Blackface Clean + Ambient Chamber',
       vals: {
         powerTube: 0, power: true,
-        cabEnabled: true, cabModel: 2, cabBoxScale: 1.0, cabConeDamp: 1.0, cabALoResDb: 0.5, cabAHiResDb: 0.5, cabAHpfHz: 30, cabALpfHz: 18000, cabAPan: -0.35, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 0, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.42, bass: 0.54, mid: 0.48, treble: 0.60,
+        cabEnabled: true, cabModel: 2, cabBoxScale: 1.0, cabConeDamp: 1.0, cabALoResDb: 0.5, cabAHiResDb: 0.5, cabAHpfHz: 70, cabALpfHz: 15000, cabAPan: -0.35, cabALevelDb: 0.0,
         micEnabled: true, micModel: 4, micDistCm: 35.0, micOffAxis: 10, micConePos: 0.35, micDrive: 0.0, micPreDrive: 3.0, micPhase: false, micPreModel: 1,
-        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.5, cabBHiResDb: 0.5, cabBHpfHz: 30, cabBLpfHz: 18000, cabBPan: 0.35, cabBLevelDb: 0.0,
+        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.5, cabBHiResDb: 0.5, cabBHpfHz: 70, cabBLpfHz: 15000, cabBPan: 0.35, cabBLevelDb: 0.0,
         micBEnabled: true, micBModel: 2, micBDistCm: 25.0, micBOffAxis: 15, micBConePos: 0.40, micBDrive: 0.0, micBPreDrive: 3.0, micBPhase: false, micBPreModel: 4,
-        inputCal: 0.0, masterVol: 0.65, impRatio: 1.00, powerScaleW: 50, depth: 0.55, presence: 0.55, nfbAmount: 0.50,
-        roomEnabled: true, roomType: 2, roomPanMode: 1, roomSize: 1.22, roomDistM: 3.1, roomDamp: 0.32, roomWidth: 0.92, roomLevel: 0.78, outputDb: 1.5
+        inputCal: 0.0, masterVol: 0.68, impRatio: 1.00, powerScaleW: 50, depth: 0.55, presence: 0.55, nfbAmount: 0.50,
+        roomEnabled: true, roomType: 2, roomPanMode: 1, roomSize: 1.22, roomDistM: 3.1, roomDamp: 0.32, roomWidth: 0.92, roomLevel: 0.78, roomSmash: 0.0, outputDb: 1.5
       }
     },
     {
       name: '6. Boutique Alnico Chime',
-      desc: 'Boutique Alnico Chime · 2x12 Alnico (160/73) + 1x10 Tweed (414/12)',
+      desc: 'Boutique Alnico Chime · EL34 Clean + 2x12 Alnico (160/73) + 1x10 Tweed (414/12)',
       vals: {
         powerTube: 1, power: true,
-        cabEnabled: true, cabModel: 9, cabBoxScale: 1.0, cabConeDamp: 0.95, cabALoResDb: 0.4, cabAHiResDb: 0.6, cabAHpfHz: 35, cabALpfHz: 16500, cabAPan: -0.30, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 0, ampBright: true, ampMasterAutoGain: true,
+        ampPowerTubes: 2, preampGain: 0.44, bass: 0.52, mid: 0.56, treble: 0.64,
+        cabEnabled: true, cabModel: 9, cabBoxScale: 1.0, cabConeDamp: 0.95, cabALoResDb: 0.4, cabAHiResDb: 0.6, cabAHpfHz: 75, cabALpfHz: 14500, cabAPan: -0.30, cabALevelDb: 0.0,
         micEnabled: true, micModel: 5, micDistCm: 3.0, micOffAxis: 8, micConePos: 0.38, micDrive: 0.0, micPreDrive: 2.0, micPhase: false, micPreModel: 1,
-        cabBEnabled: true, cabBModel: 10, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.0, cabBHiResDb: 0.5, cabBHpfHz: 45, cabBLpfHz: 16500, cabBPan: 0.30, cabBLevelDb: -1.5,
+        cabBEnabled: true, cabBModel: 10, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.0, cabBHiResDb: 0.5, cabBHpfHz: 75, cabBLpfHz: 14500, cabBPan: 0.30, cabBLevelDb: -1.5,
         micBEnabled: true, micBModel: 7, micBDistCm: 4.5, micBOffAxis: 12, micBConePos: 0.42, micBDrive: 0.0, micBPreDrive: 1.5, micBPhase: false, micBPreModel: 2,
-        inputCal: 0.0, masterVol: 0.62, impRatio: 1.15, powerScaleW: 30, depth: 0.48, presence: 0.56, nfbAmount: 0.45,
+        inputCal: 0.0, masterVol: 0.64, impRatio: 1.15, powerScaleW: 30, depth: 0.48, presence: 0.56, nfbAmount: 0.45,
         roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.05, roomDistM: 2.3, roomDamp: 0.40, roomWidth: 0.85, roomLevel: 0.34, roomSmash: 0.15, outputDb: 0.0
       }
     },
     {
       name: '7. Tweed Combo Push',
-      desc: 'Tweed Combo Push · 1x10 Tweed (906/REDD) + Open 1x12 (160/76)',
+      desc: 'Tweed Combo Push · Saggy Plexi + 1x10 Tweed (906/REDD) + Open 1x12 (160/76)',
       vals: {
         powerTube: 1, power: true,
-        cabEnabled: true, cabModel: 10, cabBoxScale: 0.98, cabConeDamp: 0.86, cabALoResDb: 0.8, cabAHiResDb: 1.0, cabAHpfHz: 45, cabALpfHz: 14000, cabAPan: -0.22, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 3, ampBright: false, ampMasterAutoGain: true,
+        preampGain: 0.52, bass: 0.56, mid: 0.64, treble: 0.58, ampSagAmount: 0.58, ampVariacVolts: 110.0,
+        cabEnabled: true, cabModel: 10, cabBoxScale: 0.98, cabConeDamp: 0.86, cabALoResDb: 0.8, cabAHiResDb: 1.0, cabAHpfHz: 80, cabALpfHz: 13000, cabAPan: -0.22, cabALevelDb: 0.0,
         micEnabled: true, micModel: 6, micDistCm: 1.8, micOffAxis: 10, micConePos: 0.30, micDrive: 3.0, micPreDrive: 5.0, micPhase: false, micPreModel: 4,
-        cabBEnabled: true, cabBModel: 0, cabBBoxScale: 1.0, cabBConeDamp: 0.92, cabBLoResDb: 0.5, cabBHiResDb: 0.0, cabBHpfHz: 45, cabBLpfHz: 15000, cabBPan: 0.22, cabBLevelDb: -1.5,
+        cabBEnabled: true, cabBModel: 0, cabBBoxScale: 1.0, cabBConeDamp: 0.92, cabBLoResDb: 0.5, cabBHiResDb: 0.0, cabBHpfHz: 80, cabBLpfHz: 13500, cabBPan: 0.22, cabBLevelDb: -1.5,
         micBEnabled: true, micBModel: 5, micBDistCm: 3.2, micBOffAxis: 14, micBConePos: 0.42, micBDrive: 2.0, micBPreDrive: 4.0, micBPhase: false, micBPreModel: 3,
-        inputCal: 0.0, masterVol: 0.78, impRatio: 1.30, powerScaleW: 18, depth: 0.50, presence: 0.58, nfbAmount: 0.32,
+        inputCal: 0.0, masterVol: 0.84, impRatio: 1.30, powerScaleW: 18, depth: 0.50, presence: 0.58, nfbAmount: 0.32,
         roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 0.96, roomDistM: 1.9, roomDamp: 0.44, roomWidth: 0.78, roomLevel: 0.30, roomSmash: 0.25, outputDb: 0.0
       }
     },
     {
       name: '8. Ported Thump Rig',
-      desc: 'Ported Thump Rig · 1x12 Ported (57/12) + Modern 4x12 (160/73)',
+      desc: 'Ported Thump Rig · Modern Drive + 1x12 Ported (57/12) + Modern 4x12 (160/73)',
       vals: {
         powerTube: 0, power: true,
-        cabEnabled: true, cabModel: 11, cabBoxScale: 1.02, cabConeDamp: 1.05, cabALoResDb: 1.2, cabAHiResDb: 0.4, cabAHpfHz: 50, cabALpfHz: 13000, cabAPan: -0.28, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 2, ampBright: false, ampMasterAutoGain: true,
+        preampGain: 0.58, bass: 0.56, mid: 0.50, treble: 0.58,
+        cabEnabled: true, cabModel: 11, cabBoxScale: 1.02, cabConeDamp: 1.05, cabALoResDb: 1.2, cabAHiResDb: 0.4, cabAHpfHz: 75, cabALpfHz: 13000, cabAPan: -0.28, cabALevelDb: 0.0,
         micEnabled: true, micModel: 0, micDistCm: 2.0, micOffAxis: 10, micConePos: 0.33, micDrive: 1.5, micPreDrive: 2.5, micPhase: false, micPreModel: 2,
-        cabBEnabled: true, cabBModel: 2, cabBBoxScale: 1.0, cabBConeDamp: 1.02, cabBLoResDb: 0.6, cabBHiResDb: 0.6, cabBHpfHz: 55, cabBLpfHz: 13500, cabBPan: 0.28, cabBLevelDb: -0.5,
+        cabBEnabled: true, cabBModel: 2, cabBBoxScale: 1.0, cabBConeDamp: 1.02, cabBLoResDb: 0.6, cabBHiResDb: 0.6, cabBHpfHz: 75, cabBLpfHz: 13500, cabBPan: 0.28, cabBLevelDb: -0.5,
         micBEnabled: true, micBModel: 5, micBDistCm: 2.8, micBOffAxis: 8, micBConePos: 0.38, micBDrive: 1.0, micBPreDrive: 2.0, micBPhase: false, micBPreModel: 1,
-        inputCal: 0.0, masterVol: 0.66, impRatio: 1.05, powerScaleW: 60, depth: 0.56, presence: 0.54, nfbAmount: 0.60,
+        inputCal: 0.0, masterVol: 0.60, impRatio: 1.05, powerScaleW: 60, depth: 0.56, presence: 0.54, nfbAmount: 0.60,
         roomEnabled: true, roomType: 0, roomPanMode: 0, roomSize: 0.90, roomDistM: 1.6, roomDamp: 0.55, roomWidth: 0.70, roomLevel: 0.20, roomSmash: 0.10, outputDb: 0.0
       }
     },
     {
       name: '9. British 75W Roar',
-      desc: 'British 75W Roar · 4x12 Brit 75 (906/73) + Vintage 4x12 (414/12)',
+      desc: 'British 75W Roar · British Gain + 4x12 Brit 75 (906/73) + Vintage 4x12 (414/12)',
       vals: {
         powerTube: 1, power: true,
-        cabEnabled: true, cabModel: 12, cabBoxScale: 1.0, cabConeDamp: 0.94, cabALoResDb: 0.5, cabAHiResDb: 0.8, cabAHpfHz: 55, cabALpfHz: 12500, cabAPan: -0.32, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 1, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.68, bass: 0.56, mid: 0.64, treble: 0.60,
+        cabEnabled: true, cabModel: 12, cabBoxScale: 1.0, cabConeDamp: 0.94, cabALoResDb: 0.5, cabAHiResDb: 0.8, cabAHpfHz: 75, cabALpfHz: 12500, cabAPan: -0.32, cabALevelDb: 0.0,
         micEnabled: true, micModel: 6, micDistCm: 1.6, micOffAxis: 11, micConePos: 0.32, micDrive: 2.5, micPreDrive: 3.5, micPhase: false, micPreModel: 1,
-        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 0.96, cabBLoResDb: 0.8, cabBHiResDb: 0.2, cabBHpfHz: 55, cabBLpfHz: 13000, cabBPan: 0.32, cabBLevelDb: -1.0,
+        cabBEnabled: true, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 0.96, cabBLoResDb: 0.8, cabBHiResDb: 0.2, cabBHpfHz: 75, cabBLpfHz: 13000, cabBPan: 0.32, cabBLevelDb: -1.0,
         micBEnabled: true, micBModel: 7, micBDistCm: 3.0, micBOffAxis: 12, micBConePos: 0.38, micBDrive: 1.5, micBPreDrive: 2.0, micBPhase: false, micBPreModel: 2,
-        inputCal: 0.0, masterVol: 0.70, impRatio: 1.10, powerScaleW: 50, depth: 0.54, presence: 0.58, nfbAmount: 0.48,
+        inputCal: 0.0, masterVol: 0.66, impRatio: 1.10, powerScaleW: 50, depth: 0.54, presence: 0.58, nfbAmount: 0.48,
         roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.04, roomDistM: 2.2, roomDamp: 0.42, roomWidth: 0.82, roomLevel: 0.28, roomSmash: 0.20, outputDb: 0.0
       }
     },
     {
       name: '10. Garage Thrash Smash',
-      desc: 'Garage Thrash Smash · Tiled Garage + Duress Smash',
+      desc: 'Garage Thrash Smash · Modern High-Gain + Hot OD + Tiled Garage Smash',
       vals: {
         powerTube: 0, power: true,
-        cabEnabled: true, cabModel: 12, cabBoxScale: 1.02, cabConeDamp: 1.04, cabALoResDb: 1.0, cabAHiResDb: 0.5, cabAHpfHz: 60, cabALpfHz: 12000, cabAPan: -0.35, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 2, ampBright: false, ampMasterAutoGain: true,
+        gateEnabled: true, gateThresh: -50.0, gateRelease: 50.0,
+        odEnabled: true, odModel: 0, odVoicing: 1, odDrive: 0.22, odTone: 0.64, odLevel: 0.70,
+        preampGain: 0.68, bass: 0.54, mid: 0.44, treble: 0.64,
+        cabEnabled: true, cabModel: 12, cabBoxScale: 1.02, cabConeDamp: 1.04, cabALoResDb: 1.0, cabAHiResDb: 0.5, cabAHpfHz: 80, cabALpfHz: 12000, cabAPan: -0.35, cabALevelDb: 0.0,
         micEnabled: true, micModel: 3, micDistCm: 2.0, micOffAxis: 10, micConePos: 0.32, micDrive: 2.0, micPreDrive: 3.5, micPhase: false, micPreModel: 2,
-        cabBEnabled: true, cabBModel: 3, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 0.6, cabBHiResDb: 0.6, cabBHpfHz: 60, cabBLpfHz: 12500, cabBPan: 0.35, cabBLevelDb: -1.0,
+        cabBEnabled: true, cabBModel: 3, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 0.6, cabBHiResDb: 0.6, cabBHpfHz: 80, cabBLpfHz: 12500, cabBPan: 0.35, cabBLevelDb: -1.0,
         micBEnabled: true, micBModel: 6, micBDistCm: 1.8, micBOffAxis: 12, micBConePos: 0.35, micBDrive: 2.0, micBPreDrive: 3.0, micBPhase: false, micBPreModel: 1,
-        inputCal: 0.0, masterVol: 0.68, impRatio: 1.00, powerScaleW: 100, depth: 0.56, presence: 0.58, nfbAmount: 0.62,
+        inputCal: 0.0, masterVol: 0.62, impRatio: 1.00, powerScaleW: 100, depth: 0.56, presence: 0.58, nfbAmount: 0.62,
         roomEnabled: true, roomType: 3, roomPanMode: 0, roomSize: 1.10, roomDistM: 2.8, roomDamp: 0.22, roomWidth: 0.90, roomLevel: 0.62, roomSmash: 0.85, outputDb: -1.0
       }
     },
     {
-      name: '11. SVT Arena Wall',
-      desc: 'SVT Arena Wall · 8x10 Sealed (47/73) + 1x15 Vintage (414/12)',
+      name: '11. Sealed 8x10 Arena Wall',
+      desc: 'Sealed 8x10 Arena Wall · KT88 Clean Head + 8x10 Sealed (47/73) + 1x15 Vintage (414/12)',
       vals: {
         powerTube: 0, power: true,
-        cabEnabled: true, cabModel: 6, cabBoxScale: 1.02, cabConeDamp: 1.08, cabALoResDb: 1.5, cabAHiResDb: 0.0, cabAHpfHz: 30, cabALpfHz: 10500, cabAPan: -0.20, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 0, ampBright: false, ampMasterAutoGain: true,
+        ampPowerTubes: 3, preampGain: 0.48, bass: 0.62, mid: 0.54, treble: 0.52,
+        cabEnabled: true, cabModel: 6, cabBoxScale: 1.02, cabConeDamp: 1.08, cabALoResDb: 1.5, cabAHiResDb: 0.0, cabAHpfHz: 35, cabALpfHz: 10500, cabAPan: -0.20, cabALevelDb: 0.0,
         micEnabled: true, micModel: 2, micDistCm: 4.0, micOffAxis: 6, micConePos: 0.42, micDrive: 1.0, micPreDrive: 3.0, micPhase: false, micPreModel: 1,
-        cabBEnabled: true, cabBModel: 7, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 1.8, cabBHiResDb: -0.5, cabBHpfHz: 25, cabBLpfHz: 9500, cabBPan: 0.20, cabBLevelDb: -1.0,
+        cabBEnabled: true, cabBModel: 7, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 1.8, cabBHiResDb: -0.5, cabBHpfHz: 30, cabBLpfHz: 9500, cabBPan: 0.20, cabBLevelDb: -1.0,
         micBEnabled: true, micBModel: 7, micBDistCm: 5.0, micBOffAxis: 10, micBConePos: 0.45, micBDrive: 0.5, micBPreDrive: 2.5, micBPhase: false, micBPreModel: 2,
         inputCal: 0.0, masterVol: 0.72, impRatio: 1.05, powerScaleW: 120, depth: 0.62, presence: 0.45, nfbAmount: 0.65,
         roomEnabled: true, roomType: 2, roomPanMode: 1, roomSize: 1.18, roomDistM: 2.9, roomDamp: 0.35, roomWidth: 0.85, roomLevel: 0.26, roomSmash: 0.35, outputDb: 0.0
@@ -2905,26 +3262,170 @@
     },
     {
       name: '12. Lo-Fi Garage Cassette',
-      desc: 'Lo-Fi Garage Cassette · 1x10 Tweed (57/Porta) + Garage Smash',
+      desc: 'Lo-Fi Garage Cassette · Starved Plexi + 1x10 Tweed (57/Porta) + Garage Smash',
       vals: {
         powerTube: 1, power: true,
-        cabEnabled: true, cabModel: 10, cabBoxScale: 0.96, cabConeDamp: 0.90, cabALoResDb: -0.5, cabAHiResDb: 1.2, cabAHpfHz: 85, cabALpfHz: 9500, cabAPan: 0.0, cabALevelDb: 0.0,
+        loadEnabled: true, ampEnabled: true, ampChassis: 3, ampBright: false, ampMasterAutoGain: true,
+        preampGain: 0.62, bass: 0.46, mid: 0.72, treble: 0.56, ampSagAmount: 0.55, ampVariacVolts: 102.0,
+        cabEnabled: true, cabModel: 10, cabBoxScale: 0.96, cabConeDamp: 0.90, cabALoResDb: -0.5, cabAHiResDb: 1.2, cabAHpfHz: 95, cabALpfHz: 9500, cabAPan: 0.0, cabALevelDb: 0.0,
         micEnabled: true, micModel: 0, micDistCm: 3.5, micOffAxis: 18, micConePos: 0.45, micDrive: 5.0, micPreDrive: 8.5, micPhase: false, micPreModel: 5,
-        cabBEnabled: false, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.0, cabBHiResDb: 0.0, cabBHpfHz: 20, cabBLpfHz: 20000, cabBPan: 0.25, cabBLevelDb: 0.0,
+        cabBEnabled: false, cabBModel: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.0, cabBLoResDb: 0.0, cabBHiResDb: 0.0, cabBHpfHz: 75, cabBLpfHz: 14000, cabBPan: 0.25, cabBLevelDb: 0.0,
         micBEnabled: true, micBModel: 1, micBDistCm: 2.5, micBOffAxis: 10, micBConePos: 0.40, micBDrive: 0.0, micBPreDrive: 0.0, micBPhase: false, micBPreModel: 2,
         inputCal: 0.0, masterVol: 0.76, impRatio: 1.20, powerScaleW: 15, depth: 0.42, presence: 0.60, nfbAmount: 0.35,
         roomEnabled: true, roomType: 3, roomPanMode: 0, roomSize: 0.92, roomDistM: 2.0, roomDamp: 0.30, roomWidth: 0.88, roomLevel: 0.55, roomSmash: 0.92, outputDb: -1.5
       }
+    },
+    {
+      name: "13. '65 Blackface Clean",
+      desc: "'65 Blackface Clean · 6L6GC + Spring Tank + 4Ω Parallel Open-Back Pair",
+      vals: {
+        powerTube: 0, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 0, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.36, bass: 0.56, mid: 0.44, treble: 0.64, masterVol: 0.66, presence: 0.54, depth: 0.48,
+        fxLoopEnabled: true, fxLoopMode: 0, fxLoopTime: 0.42, fxLoopFeedback: 0.34, fxLoopMix: 0.18,
+        preEqEnabled: false, preEqHpHz: 35, preEqLowDb: 0.0, preEqMidDb: 0.0, preEqMidFreqHz: 800, preEqMidQ: 1.0, preEqHighDb: 0.0,
+        ampOutImpedance: 3, cabAImpedance: 1, cabBImpedance: 1, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.40, ampVariacVolts: 117.0,
+        cabEnabled: true, cabModel: 0, cabASpeaker: 10, cabBoxScale: 1.0, cabConeDamp: 0.94, cabALoResDb: 0.4, cabAHiResDb: 0.6, cabAHpfHz: 75, cabALpfHz: 15000, cabAPan: -0.28, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 2.8, micOffAxis: 10, micConePos: 0.36, micDrive: 0.0, micPreDrive: 1.5, micPhase: false, micPreModel: 1,
+        cabBEnabled: true, cabBModel: 9, cabBSpeaker: 7, cabBBoxScale: 1.0, cabBConeDamp: 0.96, cabBLoResDb: 0.2, cabBHiResDb: 0.5, cabBHpfHz: 75, cabBLpfHz: 15000, cabBPan: 0.28, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 1, micBDistCm: 3.5, micBOffAxis: 8, micBConePos: 0.42, micBDrive: 0.0, micBPreDrive: 2.0, micBPhase: false, micBPreModel: 3,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 40, nfbAmount: 0.55,
+        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.06, roomDistM: 2.4, roomDamp: 0.40, roomWidth: 0.84, roomLevel: 0.34, roomSmash: 0.0, outputDb: 0.0
+      }
+    },
+    {
+      name: "14. '81 British Crunch",
+      desc: "'81 British EL34 Crunch · Pre-EQ Mid Push + 8Ω Parallel 4x12s",
+      vals: {
+        powerTube: 1, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 1, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.64, bass: 0.58, mid: 0.66, treble: 0.60, masterVol: 0.62, presence: 0.58, depth: 0.54,
+        preEqEnabled: true, preEqHpHz: 75, preEqLowDb: -1.5, preEqMidDb: 3.0, preEqMidFreqHz: 950, preEqMidQ: 1.15, preEqHighDb: 1.0,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.32, ampVariacVolts: 120.0,
+        cabEnabled: true, cabModel: 1, cabASpeaker: 2, cabBoxScale: 1.0, cabConeDamp: 0.90, cabALoResDb: 0.6, cabAHiResDb: 0.8, cabAHpfHz: 75, cabALpfHz: 13500, cabAPan: -0.30, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 1.8, micOffAxis: 12, micConePos: 0.33, micDrive: 2.5, micPreDrive: 3.5, micPhase: false, micPreModel: 1,
+        cabBEnabled: true, cabBModel: 12, cabBSpeaker: 5, cabBBoxScale: 1.0, cabBConeDamp: 0.94, cabBLoResDb: 0.8, cabBHiResDb: 0.4, cabBHpfHz: 75, cabBLpfHz: 14000, cabBPan: 0.30, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 1, micBDistCm: 3.0, micBOffAxis: 8, micBConePos: 0.42, micBDrive: 2.0, micBPreDrive: 3.0, micBPhase: false, micBPreModel: 4,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 50, nfbAmount: 0.48,
+        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.04, roomDistM: 2.2, roomDamp: 0.42, roomWidth: 0.82, roomLevel: 0.26, roomSmash: 0.15, outputDb: 0.0
+      }
+    },
+    {
+      name: "15. Cranked '68 Plexi",
+      desc: "Cranked '68 Plexi · Dimed EL34 Power Amp Saturation & Sag + Dual 4x12s (57/160)",
+      vals: {
+        powerTube: 1, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 3, ampBright: true, ampMasterAutoGain: true,
+        preampGain: 0.68, bass: 0.56, mid: 0.72, treble: 0.64, masterVol: 0.92, presence: 0.60, depth: 0.48,
+        preEqEnabled: false, preEqHpHz: 65, preEqLowDb: 0.0, preEqMidDb: 0.0, preEqMidFreqHz: 1100, preEqMidQ: 1.0, preEqHighDb: 0.0,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.58, ampVariacVolts: 114.0,
+        cabEnabled: true, cabModel: 1, cabASpeaker: 2, cabBoxScale: 0.99, cabConeDamp: 0.86, cabALoResDb: 0.8, cabAHiResDb: 1.0, cabAHpfHz: 75, cabALpfHz: 13500, cabAPan: -0.26, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 1.8, micOffAxis: 12, micConePos: 0.34, micDrive: 3.0, micPreDrive: 4.0, micPhase: false, micPreModel: 1,
+        cabBEnabled: true, cabBModel: 1, cabBSpeaker: 6, cabBBoxScale: 1.0, cabBConeDamp: 0.88, cabBLoResDb: 1.0, cabBHiResDb: 0.6, cabBHpfHz: 75, cabBLpfHz: 13500, cabBPan: 0.26, cabBLevelDb: -1.5,
+        micBEnabled: true, micBModel: 5, micBDistCm: 2.8, micBOffAxis: 10, micBConePos: 0.40, micBDrive: 2.5, micBPreDrive: 3.5, micBPhase: false, micBPreModel: 2,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 50, nfbAmount: 0.36,
+        roomEnabled: true, roomType: 2, roomPanMode: 1, roomSize: 1.15, roomDistM: 2.7, roomDamp: 0.36, roomWidth: 0.88, roomLevel: 0.30, roomPreDelayMs: 18.0, roomSmash: 0.20, outputDb: 0.0
+      }
+    },
+    {
+      name: '16. Modern KT88 Tight',
+      desc: 'Modern High-Gain KT88 + Gate, Green OD & Pre-EQ Tightener · 8Ω OS 4x12s',
+      vals: {
+        powerTube: 0, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 2, ampBright: false, ampMasterAutoGain: true,
+        gateEnabled: true, gateThresh: -52.0, gateRelease: 55.0,
+        odEnabled: true, odModel: 0, odVoicing: 0, odDrive: 0.12, odTone: 0.62, odLevel: 0.68,
+        preampGain: 0.70, bass: 0.56, mid: 0.42, treble: 0.62, masterVol: 0.62, presence: 0.60, depth: 0.62,
+        preEqEnabled: true, preEqHpHz: 115, preEqLowDb: -3.5, preEqMidDb: 4.5, preEqMidFreqHz: 1350, preEqMidQ: 1.40, preEqHighDb: 1.5,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 1, ampToneStackPos: 0, ampPowerTubes: 3, ampNfbMode: 0, ampSagAmount: 0.15, ampVariacVolts: 122.0,
+        cabEnabled: true, cabModel: 3, cabASpeaker: 1, cabBoxScale: 1.02, cabConeDamp: 1.08, cabALoResDb: 0.8, cabAHiResDb: 0.6, cabAHpfHz: 80, cabALpfHz: 11500, cabAPan: -0.35, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 1.5, micOffAxis: 8, micConePos: 0.30, micDrive: 2.5, micPreDrive: 3.0, micPhase: false, micPreModel: 2,
+        cabBEnabled: true, cabBModel: 2, cabBSpeaker: 6, cabBBoxScale: 1.0, cabBConeDamp: 1.05, cabBLoResDb: 0.5, cabBHiResDb: 0.4, cabBHpfHz: 80, cabBLpfHz: 12000, cabBPan: 0.35, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 3, micBDistCm: 2.0, micBOffAxis: 14, micBConePos: 0.36, micBDrive: 2.0, micBPreDrive: 2.5, micBPhase: false, micBPreModel: 1,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 100, nfbAmount: 0.68,
+        roomEnabled: true, roomType: 0, roomPanMode: 0, roomSize: 0.85, roomDistM: 1.4, roomDamp: 0.55, roomWidth: 0.65, roomLevel: 0.12, roomSmash: 0.0, outputDb: 0.0
+      }
+    },
+    {
+      name: '17. Citrus Doom Stack',
+      desc: 'Thick Citrus Crunch + EL34 Power Sag · Vintage & OS 4x12s',
+      vals: {
+        powerTube: 1, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 4, ampBright: false, ampMasterAutoGain: true,
+        preampGain: 0.72, bass: 0.66, mid: 0.62, treble: 0.56, masterVol: 0.76, presence: 0.52, depth: 0.60,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.46, ampVariacVolts: 118.0,
+        cabEnabled: true, cabModel: 1, cabASpeaker: 6, cabBoxScale: 1.02, cabConeDamp: 0.88, cabALoResDb: 1.0, cabAHiResDb: 0.4, cabAHpfHz: 70, cabALpfHz: 12500, cabAPan: -0.28, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 2.0, micOffAxis: 14, micConePos: 0.38, micDrive: 3.0, micPreDrive: 4.5, micPhase: false, micPreModel: 1,
+        cabBEnabled: true, cabBModel: 3, cabBSpeaker: 5, cabBBoxScale: 1.02, cabBConeDamp: 0.90, cabBLoResDb: 1.2, cabBHiResDb: 0.2, cabBHpfHz: 70, cabBLpfHz: 12500, cabBPan: 0.28, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 1, micBDistCm: 3.2, micBOffAxis: 8, micBConePos: 0.44, micBDrive: 2.5, micBPreDrive: 4.0, micBPhase: false, micBPreModel: 4,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 50, nfbAmount: 0.42,
+        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 1.08, roomDistM: 2.4, roomDamp: 0.38, roomWidth: 0.84, roomLevel: 0.28, roomSmash: 0.15, outputDb: 0.0
+      }
+    },
+    {
+      name: '18. Nordic KT88 Grind',
+      desc: 'Nordic 3-Knob Grind + Stiff KT88 Power Section · Tight Dual 4x12s',
+      vals: {
+        powerTube: 0, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 5, ampBright: false, ampMasterAutoGain: true,
+        gateEnabled: true, gateThresh: -48.0, gateRelease: 50.0, gateMode: 0,
+        preampGain: 0.64, ampGain2: 0.58, ampGain3: 0.74, bass: 0.54, mid: 0.48, treble: 0.62, masterVol: 0.60, presence: 0.62, depth: 0.58,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.12, ampVariacVolts: 122.0,
+        cabEnabled: true, cabModel: 3, cabASpeaker: 1, cabBoxScale: 1.02, cabConeDamp: 1.08, cabALoResDb: 0.6, cabAHiResDb: 0.8, cabAHpfHz: 85, cabALpfHz: 11500, cabAPan: -0.35, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 1.5, micOffAxis: 8, micConePos: 0.30, micDrive: 2.5, micPreDrive: 3.0, micPhase: false, micPreModel: 2,
+        cabBEnabled: true, cabBModel: 2, cabBSpeaker: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.06, cabBLoResDb: 0.4, cabBHiResDb: 0.5, cabBHpfHz: 85, cabBLpfHz: 12000, cabBPan: 0.35, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 3, micBDistCm: 2.0, micBOffAxis: 12, micBConePos: 0.35, micBDrive: 2.0, micBPreDrive: 2.5, micBPhase: false, micBPreModel: 1,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 120, nfbAmount: 0.72,
+        roomEnabled: true, roomType: 0, roomPanMode: 0, roomSize: 0.84, roomDistM: 1.4, roomDamp: 0.58, roomWidth: 0.66, roomLevel: 0.12, roomSmash: 0.0, outputDb: 0.0
+      }
+    },
+    {
+      name: '19. Solid-State Thrash',
+      desc: 'Tight Solid-State High-Gain + Scooped Mid Contour · Dual 4x12s',
+      vals: {
+        powerTube: 0, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 6, ampBright: true, ampMasterAutoGain: true,
+        gateEnabled: true, gateThresh: -48.0, gateRelease: 45.0, gateMode: 0,
+        preEqEnabled: true, preEqHpHz: 85, preEqLowDb: -1.5, preEqMidDb: 3.5, preEqMidFreqHz: 950, preEqMidQ: 1.25, preEqHighDb: 1.0,
+        preampGain: 0.76, bass: 0.66, mid: 0.24, treble: 0.68, masterVol: 0.62, presence: 0.64, depth: 0.60,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 0, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.05, ampVariacVolts: 120.0,
+        cabEnabled: true, cabModel: 3, cabASpeaker: 1, cabBoxScale: 1.0, cabConeDamp: 1.10, cabALoResDb: 0.8, cabAHiResDb: 0.6, cabAHpfHz: 80, cabALpfHz: 11500, cabAPan: -0.35, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 1.5, micOffAxis: 10, micConePos: 0.30, micDrive: 2.0, micPreDrive: 2.5, micPhase: false, micPreModel: 2,
+        cabBEnabled: true, cabBModel: 12, cabBSpeaker: 3, cabBBoxScale: 1.0, cabBConeDamp: 1.08, cabBLoResDb: 0.6, cabBHiResDb: 0.4, cabBHpfHz: 80, cabBLpfHz: 12000, cabBPan: 0.35, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 6, micBDistCm: 1.8, micBOffAxis: 12, micBConePos: 0.34, micBDrive: 2.0, micBPreDrive: 2.5, micBPhase: false, micBPreModel: 2,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 100, nfbAmount: 0.75,
+        roomEnabled: true, roomType: 0, roomPanMode: 0, roomSize: 0.85, roomDistM: 1.5, roomDamp: 0.56, roomWidth: 0.68, roomLevel: 0.14, roomSmash: 0.0, outputDb: 0.0
+      }
+    },
+    {
+      name: '20. Hybrid Death Lead',
+      desc: 'Hybrid Tube Preamp + Tight Solid-State Power · 4x12 Pair',
+      vals: {
+        powerTube: 0, power: true, loadEnabled: true, ampEnabled: true, ampChassis: 6, ampBright: false, ampMasterAutoGain: true,
+        gateEnabled: true, gateThresh: -50.0, gateRelease: 55.0, gateMode: 0,
+        preampGain: 0.74, bass: 0.60, mid: 0.58, treble: 0.64, masterVol: 0.64, presence: 0.58, depth: 0.54,
+        ampOutImpedance: 3, cabAImpedance: 2, cabBImpedance: 2, cabWiring: 0,
+        ampGainStages: 0, ampColdClipper: 4, ampStageVoicing: 0, ampToneStackPos: 0, ampPowerTubes: 0, ampNfbMode: 0, ampSagAmount: 0.08, ampVariacVolts: 120.0,
+        cabEnabled: true, cabModel: 12, cabASpeaker: 3, cabBoxScale: 1.0, cabConeDamp: 1.05, cabALoResDb: 0.6, cabAHiResDb: 0.8, cabAHpfHz: 80, cabALpfHz: 12000, cabAPan: -0.32, cabALevelDb: 0.0,
+        micEnabled: true, micModel: 0, micDistCm: 1.6, micOffAxis: 10, micConePos: 0.32, micDrive: 2.5, micPreDrive: 3.0, micPhase: false, micPreModel: 1,
+        cabBEnabled: true, cabBModel: 2, cabBSpeaker: 1, cabBBoxScale: 1.0, cabBConeDamp: 1.04, cabBLoResDb: 0.5, cabBHiResDb: 0.6, cabBHpfHz: 80, cabBLpfHz: 12500, cabBPan: 0.32, cabBLevelDb: -1.0,
+        micBEnabled: true, micBModel: 3, micBDistCm: 2.0, micBOffAxis: 12, micBConePos: 0.36, micBDrive: 2.0, micBPreDrive: 2.5, micBPhase: false, micBPreModel: 2,
+        inputCal: 0.0, impRatio: 1.00, powerScaleW: 100, nfbAmount: 0.70,
+        roomEnabled: true, roomType: 1, roomPanMode: 0, roomSize: 0.96, roomDistM: 1.9, roomDamp: 0.46, roomWidth: 0.76, roomLevel: 0.18, roomSmash: 0.0, outputDb: 0.0
+      }
     }
   ];
 
-  const AMP_SECTION_PARAM_IDS = new Set([
+  const LOCK_HEAD_PARAM_IDS = new Set([
+    'ampEnabled', 'ampChassis', 'ampBright', 'ampMasterAutoGain', 'ampQuality', 'ampGain2', 'ampGain3',
+    'preampGain', 'bass', 'mid', 'treble', 'masterVol', 'presence', 'depth', 'inputCal',
+    'ampGainStages', 'ampColdClipper', 'ampStageVoicing', 'ampToneStackPos',
+    'ampPowerTubes', 'ampNfbMode', 'ampSagAmount', 'ampVariacVolts', 'ampOutImpedance',
     'loadEnabled', 'guitarVol', 'guitarTone', 'cableLenM', 'reactiveMode',
     'loadPickupModel', 'loadWiring', 'loadBleedType', 'loadCablePreset', 'loadDielectricLoss', 'loadCouplingProfile',
-    'gateEnabled', 'gateThresh', 'gateRelease',
-    'boostEnabled', 'boostTopo', 'boostDrive', 'boostTone', 'boostLevel',
-    'preampEnabled', 'channel', 'preampGain', 'bass', 'mid', 'treble', 'preampBias', 'preampAge',
-    'powerAmpEnabled', 'rectifier', 'powerBias', 'powerAge', 'xfmrDrive',
+    'gateEnabled', 'gateThresh', 'gateRelease', 'gateMode',
+    'odEnabled', 'odModel', 'odVoicing', 'odDrive', 'odTone', 'odLevel',
+    'preEqEnabled', 'preEqHpHz', 'preEqLowDb', 'preEqMidDb', 'preEqMidFreqHz', 'preEqMidQ', 'preEqHighDb',
     'fxLoopEnabled', 'fxLoopMode', 'fxLoopTime', 'fxLoopFeedback', 'fxLoopMix'
   ]);
 
@@ -2935,21 +3436,25 @@
     if (typeof window !== 'undefined' && typeof window.__wdDismissIrConfirm === 'function') {
       window.__wdDismissIrConfirm(false);
     }
-    const preserveAmpMode = isPowerAmpOn() && !Object.prototype.hasOwnProperty.call(preset.vals, 'powerAmpEnabled');
-    const preservedPreferAmpCab = preserveAmpMode && preferAmpCab;
+    const locked = !!lockHeadState;
     presetApplyDepth++;
     try {
-      activePresetIndex = presetIdx;
-      presetVisualDirty = false;
-      preferAmpCab = preservedPreferAmpCab;
       clearCabDeltaState();
-      clearUserIrSlot(0, false);
-      clearUserIrSlot(1, false);
-      for (const def of PARAM_LIST) {
-        if (preserveAmpMode && AMP_SECTION_PARAM_IDS.has(def.id)) {
+      let anyLockedDiffers = false;
+      for (let i = 0; i < PARAM_LIST.length; i++) {
+        const def = PARAM_LIST[i];
+        const val = Object.prototype.hasOwnProperty.call(preset.vals, def.id) ? preset.vals[def.id] : def.def;
+        if (locked && LOCK_HEAD_PARAM_IDS.has(def.id)) {
+          const curRaw = rawParams[i];
+          if (def.type === 'toggle') {
+            if ((curRaw >= 0.5) !== !!val) anyLockedDiffers = true;
+          } else if (def.type === 'combo') {
+            if (Math.round(curRaw) !== Math.round(val)) anyLockedDiffers = true;
+          } else if (Math.abs(curRaw - val) > 1e-4) {
+            anyLockedDiffers = true;
+          }
           continue;
         }
-        const val = Object.prototype.hasOwnProperty.call(preset.vals, def.id) ? preset.vals[def.id] : def.def;
         if (def.type === 'toggle') {
           host.toggleState(def.id).setValue(!!val);
         } else if (def.type === 'combo') {
@@ -2958,7 +3463,10 @@
           host.sliderState(def.id).setNormalisedValue(toNorm(def, val));
         }
       }
-      preferAmpCab = !!(preservedPreferAmpCab && isPowerAmpOn());
+      clearUserIrSlot(0, false);
+      clearUserIrSlot(1, false);
+      activePresetIndex = (locked && anyLockedDiffers) ? -1 : presetIdx;
+      presetVisualDirty = false;
       syncPresetSelectElements(getDisplayedPresetIndex());
       syncUiEngineAndEmit();
     } finally {
@@ -3017,6 +3525,7 @@
   let lastStageHeight = '';
   let lastStageTransform = '';
   let lastBodyCompact = null;
+  let applyingStageStyle = false;
   function fitStageWithBar() {
     const st = document.getElementById('stage');
     if (!st) return;
@@ -3053,6 +3562,7 @@
       nextHeight = '';
       nextTransform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
     }
+    applyingStageStyle = true;
     if (st !== lastStageEl || nextTop !== lastStageTop || st.style.top !== nextTop) {
       st.style.top = nextTop;
       lastStageTop = nextTop;
@@ -3066,6 +3576,7 @@
       lastStageTransform = nextTransform;
     }
     lastStageEl = st;
+    applyingStageStyle = false;
   }
 
   function isInteractiveHotkeyTarget(tgt) {
@@ -3324,9 +3835,23 @@
       body.wd-web-compact .top-row,
       body.wd-web-compact .deck-row,
       body.wd-web-compact .bottom-row,
+      body.wd-web-compact #wdAmpRow,
       body.wd-web-compact #stage.has-bg-summary .deck-row {
         grid-template-columns: minmax(0, 1fr); height: auto; flex: 0 0 auto;
       }
+      body.wd-web-compact .wd-rear-panel { flex-wrap: wrap; }
+      body.wd-web-compact .wd-rear-panel.open { display: flex; flex-direction: column; flex: 0 0 auto; height: auto; }
+      body.wd-web-compact .wd-rear-top-row,
+      body.wd-web-compact .wd-rear-cabs-grid {
+        grid-template-columns: minmax(0, 1fr); height: auto; flex: 0 0 auto;
+      }
+      body.wd-web-compact .wd-rear-circuit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.wd-web-compact .wd-load-row,
+      body.wd-web-compact .wd-imp-row,
+      body.wd-web-compact .wd-rear-knobs-bar,
+      body.wd-web-compact .wd-head-status-bar,
+      body.wd-web-compact #wdPedalsBar { flex-wrap: wrap; }
+      body.wd-web-compact #preEqCalKnobs { padding-left: 0; border-left: none; }
       body.wd-web-compact .scope-box { min-height: 155px; }
       body.wd-web-compact .scope-hdr,
       body.wd-web-compact .scope-legend,
@@ -3468,6 +3993,7 @@
       const buf = currentBuffer();
       const dur = (buf && buf.duration > 0) ? buf.duration : (audio.activeClipId === 'nts' ? 11.73 : 11.30);
       audio.playStartOffset = Math.min(dur * 0.999, pct * dur);
+      updateScrubUI();
     });
 
     const endScrubDrag = async e => {
@@ -3535,7 +4061,7 @@
 
     presetSel = document.createElement('select');
     presetSel.className = 'wt-select';
-    presetSel.title = 'Factory Rig Presets (prompts before clearing User IRs; preserves AMP & LOAD mode)';
+    presetSel.title = 'Factory Rig Presets (20 full rigs across 7 amp heads; asks before clearing User IRs)';
     if (typeof presetSel.setAttribute === 'function') {
       presetSel.setAttribute('aria-label', 'Factory Rig Presets');
       presetSel.setAttribute('aria-haspopup', 'listbox');
@@ -3687,9 +4213,6 @@
         typeof presetSel.addEventListener === 'function')
     {
       const menuId = 'wtPresetSel_menu';
-      if (typeof presetSel.setAttribute === 'function') {
-        presetSel.setAttribute('aria-controls', menuId);
-      }
       let menuEl = null;
       let openItems = [];
       let openOpts = [];
@@ -3735,6 +4258,7 @@
         }
         if (typeof presetSel.removeAttribute === 'function') {
           presetSel.removeAttribute('aria-activedescendant');
+          presetSel.removeAttribute('aria-controls');
         }
         if (typeof menuEl.remove === 'function') menuEl.remove();
         else if (menuEl.parentElement && typeof menuEl.parentElement.removeChild === 'function') {
@@ -3836,6 +4360,7 @@
 
         document.body.appendChild(menuEl);
         if (typeof presetSel.setAttribute === 'function') {
+          presetSel.setAttribute('aria-controls', menuId);
           presetSel.setAttribute('aria-expanded', 'true');
         }
         setActive(initIdx);
@@ -4106,7 +4631,23 @@
 
     updateTransportUI();
     fitStageWithBar();
+    updateScrubUI();
     window.addEventListener('resize', fitStageWithBar);
+    if (typeof ResizeObserver === 'function' && bar) {
+      try {
+        const barRo = new ResizeObserver(() => fitStageWithBar());
+        barRo.observe(bar);
+      } catch (_) {}
+    }
+    const stEl = document.getElementById('stage');
+    if (typeof MutationObserver === 'function' && stEl) {
+      try {
+        const stMo = new MutationObserver(() => {
+          if (!applyingStageStyle) fitStageWithBar();
+        });
+        stMo.observe(stEl, { attributes: true, attributeFilter: ['style'] });
+      } catch (_) {}
+    }
     setTimeout(fitStageWithBar, 60);
   }
 
@@ -4164,9 +4705,9 @@
 
   let lastPlayheadPct = '';
   let lastTimeText = '';
-  function tick() {
-    requestAnimationFrame(tick);
-    fitStageWithBar();
+  let tickRafId = 0;
+
+  function updateScrubUI() {
     if (scrubFill && scrubHead && scrubTime) {
       const buf = currentBuffer();
       const dur = (buf && buf.duration > 0) ? buf.duration : (audio.activeClipId === 'nts' ? 11.73 : 11.30);
@@ -4191,13 +4732,30 @@
     }
   }
 
+  function ensureTickLoop() {
+    if (tickRafId || typeof requestAnimationFrame !== 'function') return;
+    if (audio.playing || audio.starting) {
+      tickRafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function tick() {
+    tickRafId = 0;
+    updateScrubUI();
+    if ((audio.playing || audio.starting) && typeof requestAnimationFrame === 'function') {
+      tickRafId = requestAnimationFrame(tick);
+    }
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       buildTransportBar();
-      requestAnimationFrame(tick);
+      fitStageWithBar();
+      updateScrubUI();
     });
   } else {
     buildTransportBar();
-    requestAnimationFrame(tick);
+    fitStageWithBar();
+    updateScrubUI();
   }
 })();
